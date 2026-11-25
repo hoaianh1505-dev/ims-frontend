@@ -511,3 +511,78 @@ select,
 textarea {
   border-radius: 2px !important;
 }
+
+.categories-page {
+  background-color: #f0f3f1;
+}
+
+.categories-page .categories-page-header {
+  border-color: #d5ddda;
+}
+
+.categories-page .categories-toolbar {
+  border-color: #d5ddda;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.categories-page .categories-tabs {
+  min-width: 0;
+}
+
+.categories-page .categories-table-shell {
+  border-color: #d5ddda;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.categories-page .categories-table thead {
+  background-color: #e9efeb;
+}
+
+.categories-page .categories-table thead th {
+  color: #53675d;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.categories-page .categories-table tbody tr {
+  border-color: #e4e9e6;
+}
+
+.categories-page .categories-mobile-list {
+  background-color: #fbfcfb;
+}
+
+.categories-page .categories-mobile-card + .categories-mobile-card {
+  border-color: #e4e9e6;
+}
+
+.categories-page .categories-pagination {
+  border-color: #d5ddda;
+}
+
+html.dark .categories-page {
+  background-color: #0e1513;
+}
+
+html.dark .categories-page .categories-toolbar,
+html.dark .categories-page .categories-table-shell,
+html.dark .categories-page .categories-mobile-list {
+  border-color: #34443e !important;
+  background-color: #17211d !important;
+}
+
+html.dark .categories-page .categories-table thead {
+  background-color: #202e28 !important;
+}
+
+html.dark .categories-page .categories-table tbody tr:hover,
+html.dark .categories-page .categories-mobile-card:hover {
+  background-color: #22312b !important;
+}
+
+html.dark .categories-page .categories-pagination {
+  border-color: #34443e !important;
+  background-color: #17211d !important;
+}

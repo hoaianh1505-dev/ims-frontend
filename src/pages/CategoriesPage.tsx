@@ -252,22 +252,22 @@ export const CategoriesPage: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 px-6 sm:px-8 py-4 max-w-[1560px] w-full mx-auto space-y-3.5">
+    <div className="categories-page min-w-0 flex-1 flex flex-col min-h-0 px-3 sm:px-6 lg:px-8 py-4 max-w-[1560px] w-full mx-auto space-y-3.5">
       {/* PAGE HEADER */}
-      <div className="shrink-0 flex items-center justify-between gap-4 pb-2 border-b border-slate-100 min-h-[52px]">
+      <div className="categories-page-header shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 min-h-[52px]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight">
             Danh mục & Đơn vị tính
           </h1>
-          <p className="text-sm font-medium text-slate-500 mt-0.5">
+          <p className="text-sm text-slate-600 mt-1">
             Phân loại hàng hóa và thiết lập chuẩn đơn vị đo lường trong kho
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center justify-end gap-2 shrink-0">
           <button
             onClick={() => (activeTab === 'categories' ? fetchCategories() : fetchUnits())}
-            className="p-2.5 text-slate-500 hover:text-slate-800 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+            className="p-2.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-300 rounded-sm hover:bg-slate-50 transition-colors cursor-pointer"
             title="Làm mới dữ liệu từ server"
           >
             <RefreshCw
@@ -282,7 +282,7 @@ export const CategoriesPage: React.FC = () => {
           {isAdmin && (
             <button
               onClick={activeTab === 'categories' ? openCreateCategory : openCreateUnit}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#294238] hover:bg-[#20372e] text-white rounded-xl text-sm font-bold shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#294238] hover:bg-[#20372e] text-white rounded-sm text-sm font-semibold transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>{activeTab === 'categories' ? 'Thêm danh mục' : 'Thêm đơn vị tính'}</span>
@@ -292,9 +292,9 @@ export const CategoriesPage: React.FC = () => {
       </div>
 
       {/* TOOLBAR */}
-      <div className="shrink-0 bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3 min-h-[58px]">
+      <div className="categories-toolbar shrink-0 bg-white p-3 sm:p-3.5 border border-slate-200 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 min-h-[58px]">
         {/* Search */}
-        <div className="relative flex-1 min-w-[260px] max-w-sm">
+        <div className="relative w-full flex-1 min-w-0 sm:min-w-[240px] max-w-sm">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
@@ -309,7 +309,7 @@ export const CategoriesPage: React.FC = () => {
               }
             }}
             placeholder={activeTab === 'categories' ? 'Tìm kiếm danh mục...' : 'Tìm kiếm đơn vị tính...'}
-            className="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#294238]/15 focus:border-slate-300 focus:bg-white transition-all"
+            className="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-300 rounded-sm text-sm text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#527565]/20 focus:border-[#527565] focus:bg-white transition-all"
           />
           {((activeTab === 'categories' ? catSearch : unitSearch)) && (
             <button
@@ -330,35 +330,37 @@ export const CategoriesPage: React.FC = () => {
         </div>
 
         {/* Tab switch pills */}
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-sm font-medium text-slate-600">
+        <div className="categories-tabs flex w-full sm:w-auto items-center gap-1 bg-slate-100 p-1 rounded-sm text-sm font-medium text-slate-600">
           <button
             onClick={() => setActiveTab('categories')}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-150 active:scale-95 cursor-pointer ${
+            aria-pressed={activeTab === 'categories'}
+            className={`flex flex-1 sm:flex-none items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-sm transition-colors cursor-pointer ${
               activeTab === 'categories'
-                ? 'bg-white text-slate-900 shadow-xs'
+                ? 'bg-[#294238] text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Layers className="w-4 h-4 text-[#294238]" />
+            <Layers className="w-4 h-4 shrink-0" />
             <span>Danh mục ({categories.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('units')}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-150 active:scale-95 cursor-pointer ${
+            aria-pressed={activeTab === 'units'}
+            className={`flex flex-1 sm:flex-none items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-sm transition-colors cursor-pointer ${
               activeTab === 'units'
-                ? 'bg-white text-slate-900 shadow-xs'
+                ? 'bg-[#294238] text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <Ruler className="w-4 h-4 text-blue-500" />
+            <Ruler className="w-4 h-4 shrink-0" />
             <span>Đơn vị tính ({units.length})</span>
           </button>
         </div>
       </div>
 
       {/* REUSED TABLE CARD CONTAINER */}
-      <div className="flex-1 min-h-[480px] bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
-        <div className="flex-1 min-h-0 overflow-auto">
+      <div className="categories-table-shell flex-1 min-h-[320px] sm:min-h-[420px] bg-white border border-slate-200 flex flex-col overflow-hidden">
+        <div className="categories-table-scroll flex-1 min-h-0 min-w-0 overflow-auto">
           {activeTab === 'categories' ? (
             /* CATEGORIES VIEW */
             loadingCategories && categories.length === 0 ? (
@@ -373,38 +375,39 @@ export const CategoriesPage: React.FC = () => {
                 <div className="text-xs text-slate-400">Nhấn "Thêm danh mục" để tạo danh mục đầu tiên.</div>
               </div>
             ) : (
-              <table className="w-full text-left border-collapse text-sm animate-tab-enter">
+              <>
+              <table className="categories-table hidden sm:table w-full table-fixed text-left border-collapse text-sm animate-tab-enter">
                 <thead>
                   <tr className="sticky top-0 bg-slate-50 z-10 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-xs select-none shadow-2xs">
-                    <th className="py-2.5 px-4 w-64 whitespace-nowrap">Tên danh mục</th>
-                    <th className="py-2.5 px-4 w-40 whitespace-nowrap">Danh mục cha</th>
-                    <th className="py-2.5 px-4 min-w-[200px]">Mô tả</th>
-                    <th className="py-2.5 px-4 w-24 text-right whitespace-nowrap">Thao tác</th>
+                    <th className="py-3 px-3 lg:px-4 w-[29%]">Tên danh mục</th>
+                    <th className="py-3 px-3 lg:px-4 w-[19%]">Danh mục cha</th>
+                    <th className="py-3 px-3 lg:px-4">Mô tả</th>
+                    <th className="py-3 px-3 lg:px-4 w-24 text-right whitespace-nowrap">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody key={`${activeTab}-${currentCatPage}`} className="divide-y divide-slate-100 text-slate-700 animate-tab-enter">
                   {paginatedCategories.map((cat) => (
-                    <tr key={cat.id} className="hover:bg-slate-50/80 transition-colors group">
-                      <td className="py-2.5 px-4 whitespace-nowrap">
-                        <span className="font-medium text-slate-800 group-hover:text-[#294238] transition-colors text-sm">
+                    <tr key={cat.id} className="hover:bg-[#f1f5f2] transition-colors group">
+                      <td className="py-3 px-3 lg:px-4">
+                        <span className="font-medium text-slate-800 group-hover:text-[#35584e] transition-colors text-sm break-words">
                           {cat.name}
                         </span>
                       </td>
-                      <td className="py-2.5 px-4 text-slate-600 whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 text-slate-700">
                         {cat.parent ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">
+                          <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium bg-slate-100 text-slate-700">
                             {cat.parent.name}
                           </span>
                         ) : (
-                          <span className="text-slate-400 italic text-sm">Cấp gốc</span>
+                          <span className="text-slate-600 text-sm">Cấp gốc</span>
                         )}
                       </td>
-                      <td className="py-2.5 px-4 text-slate-600">
-                        <div className="leading-relaxed text-sm py-0.5 break-words line-clamp-1" title={cat.description || ''}>
-                          {cat.description || <span className="text-slate-400 italic">—</span>}
+                      <td className="py-3 px-3 lg:px-4 text-slate-600">
+                        <div className="leading-relaxed text-sm py-0.5 break-words line-clamp-2" title={cat.description || ''}>
+                          {cat.description || <span className="text-slate-500 italic">—</span>}
                         </div>
                       </td>
-                      <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 text-right whitespace-nowrap">
                         {isAdmin ? (
                           <div className="inline-flex items-center justify-end gap-1">
                             <button
@@ -436,6 +439,47 @@ export const CategoriesPage: React.FC = () => {
                   ))}
                 </tbody>
               </table>
+              <div className="categories-mobile-list sm:hidden divide-y divide-slate-200">
+                {paginatedCategories.map((cat) => (
+                  <article key={`mobile-${cat.id}`} className="categories-mobile-card p-3.5 space-y-2.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex items-start gap-2.5">
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border border-[#d5ddda] bg-[#edf3ef] text-[#35584e]">
+                          <Layers className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="break-words text-sm font-semibold text-slate-900">{cat.name}</h3>
+                          <span className="mt-1 inline-flex text-xs font-medium text-slate-600">
+                            {cat.parent?.name || 'Cấp gốc'}
+                          </span>
+                        </div>
+                      </div>
+                      {isAdmin && (
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button
+                            onClick={() => openEditCategory(cat)}
+                            className="p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                            title="Chỉnh sửa"
+                          >
+                            <Edit3 className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => setDeleteTarget({ type: 'category', id: cat.id, name: cat.name })}
+                            className="p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-700"
+                            title="Xóa"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    <p className="pl-[42px] text-sm leading-relaxed text-slate-600">
+                      {cat.description || 'Chưa có mô tả'}
+                    </p>
+                  </article>
+                ))}
+              </div>
+              </>
             )
           ) : (
             /* UNITS VIEW */
@@ -451,24 +495,25 @@ export const CategoriesPage: React.FC = () => {
                 <div className="text-xs text-slate-400">Nhấn "Thêm đơn vị tính" để tạo đơn vị mới.</div>
               </div>
             ) : (
-              <table className="w-full text-left border-collapse text-sm animate-tab-enter">
+              <>
+              <table className="categories-table hidden sm:table w-full table-fixed text-left border-collapse text-sm animate-tab-enter">
                 <thead>
                   <tr className="sticky top-0 bg-slate-50 z-10 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-xs select-none shadow-2xs">
-                    <th className="py-2.5 px-4 w-64 whitespace-nowrap">Tên đơn vị</th>
-                    <th className="py-2.5 px-4 w-40 whitespace-nowrap">Ký hiệu viết tắt</th>
-                    <th className="py-2.5 px-4 min-w-[200px]">Ngày tạo</th>
-                    <th className="py-2.5 px-4 w-24 text-right whitespace-nowrap">Thao tác</th>
+                    <th className="py-3 px-3 lg:px-4 w-[34%]">Tên đơn vị</th>
+                    <th className="py-3 px-3 lg:px-4 w-[22%]">Ký hiệu viết tắt</th>
+                    <th className="py-3 px-3 lg:px-4">Ngày tạo</th>
+                    <th className="py-3 px-3 lg:px-4 w-24 text-right whitespace-nowrap">Thao tác</th>
                   </tr>
                 </thead>
                 <tbody key={`${activeTab}-${currentUnitPage}`} className="divide-y divide-slate-100 text-slate-700 animate-tab-enter">
                   {paginatedUnits.map((unit) => (
-                    <tr key={unit.id} className="hover:bg-slate-50/80 transition-colors group">
-                      <td className="py-2.5 px-4 whitespace-nowrap">
-                        <span className="font-medium text-slate-800 group-hover:text-[#294238] transition-colors text-sm">
+                    <tr key={unit.id} className="hover:bg-[#f1f5f2] transition-colors group">
+                      <td className="py-3 px-3 lg:px-4">
+                        <span className="font-medium text-slate-800 group-hover:text-[#35584e] transition-colors text-sm break-words">
                           {unit.name}
                         </span>
                       </td>
-                      <td className="py-2.5 px-4">
+                      <td className="py-3 px-3 lg:px-4">
                         {unit.symbol ? (
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-700">
                             {unit.symbol}
@@ -477,10 +522,10 @@ export const CategoriesPage: React.FC = () => {
                           <span className="text-slate-400 italic text-sm">—</span>
                         )}
                       </td>
-                      <td className="py-2.5 px-4 text-slate-500 text-sm">
+                      <td className="py-3 px-3 lg:px-4 text-slate-600 text-sm">
                         {new Date(unit.created_at).toLocaleDateString('vi-VN')}
                       </td>
-                      <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 text-right whitespace-nowrap">
                         {isAdmin ? (
                           <div className="inline-flex items-center justify-end gap-1">
                             <button
@@ -512,22 +557,63 @@ export const CategoriesPage: React.FC = () => {
                   ))}
                 </tbody>
               </table>
+              <div className="categories-mobile-list sm:hidden divide-y divide-slate-200">
+                {paginatedUnits.map((unit) => (
+                  <article key={`mobile-${unit.id}`} className="categories-mobile-card p-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex items-start gap-2.5">
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border border-[#d5ddda] bg-[#edf3ef] text-[#35584e]">
+                          <Ruler className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="break-words text-sm font-semibold text-slate-900">{unit.name}</h3>
+                          <span className="mt-1 inline-flex text-xs font-medium text-slate-600">
+                            {unit.symbol || 'Chưa có ký hiệu'}
+                          </span>
+                        </div>
+                      </div>
+                      {isAdmin && (
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button
+                            onClick={() => openEditUnit(unit)}
+                            className="p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                            title="Chỉnh sửa"
+                          >
+                            <Edit3 className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => setDeleteTarget({ type: 'unit', id: unit.id, name: unit.name })}
+                            className="p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-700"
+                            title="Xóa"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                    <p className="mt-2 pl-[42px] text-xs text-slate-600">
+                      Ngày tạo: {new Date(unit.created_at).toLocaleDateString('vi-VN')}
+                    </p>
+                  </article>
+                ))}
+              </div>
+              </>
             )
           )}
         </div>
 
           {/* Compact Pagination Bar */}
-          <div className="px-5 py-2.5 border-t border-slate-200/80 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <div className="flex items-center gap-3">
+          <div className="categories-pagination px-3 sm:px-5 py-2.5 border-t border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-700">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
               <span>
                 Hiển thị{' '}
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-slate-900">
                   {activeTab === 'categories' ? paginatedCategories.length : paginatedUnits.length}
                 </span>{' '}
                 / {activeTab === 'categories' ? totalCatItems : totalUnitItems}{' '}
                 {activeTab === 'categories' ? 'danh mục' : 'đơn vị'}
               </span>
-              <div className="flex items-center gap-1 text-[11px]">
+              <div className="flex items-center gap-1 text-[11px] text-slate-700">
                 <span>Mỗi trang:</span>
                 <select
                   value={activeTab === 'categories' ? catPageSize : unitPageSize}
@@ -541,7 +627,7 @@ export const CategoriesPage: React.FC = () => {
                       setUnitPage(1);
                     }
                   }}
-                  className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[11px] font-medium text-slate-700 cursor-pointer focus:outline-none"
+                  className="px-1.5 py-0.5 bg-white border border-slate-300 rounded-sm text-[11px] font-medium text-slate-800 cursor-pointer focus:outline-none"
                 >
                   <option value={10}>10</option>
                   <option value={20}>20</option>
@@ -550,7 +636,7 @@ export const CategoriesPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-slate-500 text-[11px]">
+              <span className="text-slate-700 text-[11px]">
                 Trang {activeTab === 'categories' ? currentCatPage : currentUnitPage} /{' '}
                 {activeTab === 'categories' ? totalCatPages : totalUnitPages}
               </span>

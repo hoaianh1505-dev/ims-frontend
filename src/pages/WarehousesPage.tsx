@@ -309,21 +309,21 @@ export const WarehousesPage: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 px-6 sm:px-8 py-4 max-w-[1560px] w-full mx-auto space-y-3.5">
+    <div className="warehouses-page min-w-0 flex-1 flex flex-col min-h-0 px-3 sm:px-6 lg:px-8 py-4 max-w-[1560px] w-full mx-auto space-y-3.5">
 
       {/* HEADER BAR */}
-      <div className="shrink-0 flex items-center justify-between gap-4 pb-2 border-b border-slate-100 min-h-[52px]">
+      <div className="warehouses-page-header shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 min-h-[52px]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Tổ chức Kho hàng</h1>
-          <p className="text-sm font-medium text-slate-500 mt-0.5">
+          <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight">Tổ chức Kho hàng</h1>
+          <p className="text-sm text-slate-600 mt-1">
             Quản lý mạng lưới chi nhánh kho, sức chứa và danh mục vị trí kệ phân khu
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center justify-end gap-2 shrink-0">
           <button
             onClick={() => fetchWarehouses()}
-            className="p-2.5 text-slate-500 hover:text-slate-800 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+            className="p-2.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-300 rounded-sm hover:bg-slate-50 transition-colors cursor-pointer"
             title="Làm mới dữ liệu từ server"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-slate-700' : ''}`} />
@@ -332,7 +332,7 @@ export const WarehousesPage: React.FC = () => {
           {isAdmin && (
             <button
               onClick={openCreateWarehouseModal}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#294238] hover:bg-[#20372e] text-white rounded-xl text-sm font-bold shadow-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#294238] hover:bg-[#20372e] text-white rounded-sm text-sm font-semibold transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>Thêm kho hàng</span>
@@ -342,9 +342,9 @@ export const WarehousesPage: React.FC = () => {
       </div>
 
       {/* TOOLBAR */}
-      <div className="shrink-0 bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3 min-h-[58px]">
+      <div className="warehouses-toolbar shrink-0 bg-white p-3 sm:p-3.5 border border-slate-200 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 min-h-[58px]">
         {/* Search */}
-        <div className="relative flex-1 min-w-[260px] max-w-sm">
+        <div className="relative w-full flex-1 min-w-0 sm:min-w-[260px] max-w-sm">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
@@ -354,7 +354,7 @@ export const WarehousesPage: React.FC = () => {
               setPage(1);
             }}
             placeholder="Tìm theo tên kho, mã kho hoặc địa chỉ..."
-            className="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#294238]/15 focus:border-slate-300 focus:bg-white transition-all"
+            className="w-full pl-10 pr-8 py-2 bg-slate-50 border border-slate-300 rounded-sm text-sm text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#527565]/20 focus:border-[#527565] focus:bg-white transition-all"
           />
           {search && (
             <button
@@ -367,15 +367,16 @@ export const WarehousesPage: React.FC = () => {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-sm font-medium text-slate-600">
+        <div className="warehouses-status-tabs flex w-full sm:w-auto items-center gap-1 bg-slate-100 p-1 rounded-sm text-xs sm:text-sm font-medium text-slate-600 overflow-x-auto">
           <button
             onClick={() => {
               setStatusFilter('all');
               setPage(1);
             }}
-            className={`px-3 py-1.5 rounded-lg transition-all duration-150 active:scale-95 cursor-pointer ${
+            aria-pressed={statusFilter === 'all'}
+            className={`px-2.5 sm:px-3 py-2 whitespace-nowrap rounded-sm transition-colors cursor-pointer ${
               statusFilter === 'all'
-                ? 'bg-white text-slate-900 shadow-xs'
+                ? 'bg-[#294238] text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -386,9 +387,10 @@ export const WarehousesPage: React.FC = () => {
               setStatusFilter('active');
               setPage(1);
             }}
-            className={`px-3 py-1.5 rounded-lg transition-all duration-150 active:scale-95 cursor-pointer ${
+            aria-pressed={statusFilter === 'active'}
+            className={`px-2.5 sm:px-3 py-2 whitespace-nowrap rounded-sm transition-colors cursor-pointer ${
               statusFilter === 'active'
-                ? 'bg-white text-slate-900 shadow-xs'
+                ? 'bg-[#294238] text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -399,9 +401,10 @@ export const WarehousesPage: React.FC = () => {
               setStatusFilter('inactive');
               setPage(1);
             }}
-            className={`px-3 py-1.5 rounded-lg transition-all duration-150 active:scale-95 cursor-pointer ${
+            aria-pressed={statusFilter === 'inactive'}
+            className={`px-2.5 sm:px-3 py-2 whitespace-nowrap rounded-sm transition-colors cursor-pointer ${
               statusFilter === 'inactive'
-                ? 'bg-white text-slate-900 shadow-xs'
+                ? 'bg-[#294238] text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -411,8 +414,8 @@ export const WarehousesPage: React.FC = () => {
       </div>
 
       {/* WAREHOUSES TABLE */}
-      <div className="flex-1 min-h-[480px] bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
-        <div className="flex-1 min-h-0 overflow-auto">
+      <div className="warehouses-table-shell flex-1 min-h-[320px] sm:min-h-[420px] bg-white border border-slate-200 flex flex-col overflow-hidden">
+        <div className="warehouses-table-scroll flex-1 min-h-0 min-w-0 overflow-auto">
           {loading && warehouses.length === 0 ? (
             <div className="py-24 flex flex-col items-center justify-center gap-3 text-slate-400 h-full">
               <Loader2 className="w-7 h-7 animate-spin text-slate-600" />
@@ -427,15 +430,16 @@ export const WarehousesPage: React.FC = () => {
               </div>
             </div>
           ) : (
-            <table className="w-full text-left border-collapse text-sm">
+            <>
+            <table className="warehouses-table hidden xl:table w-full min-w-[1000px] table-fixed text-left border-collapse text-sm">
               <thead>
                 <tr className="sticky top-0 bg-slate-50 z-10 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-xs select-none shadow-2xs">
-                  <th className="py-2.5 px-4 w-72">Kho hàng</th>
-                  <th className="py-2.5 px-4 min-w-[200px]">Địa chỉ & Vị trí</th>
-                  <th className="py-2.5 px-4 w-48">Quản lý / Thủ kho</th>
-                  <th className="py-2.5 px-4 w-32 text-center">Vị trí kệ</th>
-                  <th className="py-2.5 px-4 w-32 text-center">Trạng thái</th>
-                  <th className="py-2.5 px-4 w-28 text-right whitespace-nowrap">Thao tác</th>
+                  <th className="py-3 px-3 lg:px-4 w-[21%]">Kho hàng</th>
+                  <th className="py-3 px-3 lg:px-4 w-[27%]">Địa chỉ & Vị trí</th>
+                  <th className="py-3 px-3 lg:px-4 w-[19%]">Quản lý / Thủ kho</th>
+                  <th className="py-3 px-3 lg:px-4 w-[12%] text-center">Vị trí kệ</th>
+                  <th className="py-3 px-3 lg:px-4 w-[12%] text-center">Trạng thái</th>
+                  <th className="py-3 px-3 lg:px-4 w-[9%] text-right whitespace-nowrap">Thao tác</th>
                 </tr>
               </thead>
               <tbody key={`${currentPage}-${statusFilter}`} className="divide-y divide-slate-100 text-slate-700 animate-tab-enter">
@@ -443,59 +447,59 @@ export const WarehousesPage: React.FC = () => {
                 <tr
                   key={wh.id}
                   onClick={() => openLocationsDrawer(wh)}
-                  className="hover:bg-slate-50/80 transition-colors group cursor-pointer"
+                  className="hover:bg-[#f1f5f2] transition-colors group cursor-pointer"
                 >
                     {/* Warehouse Info */}
-                    <td className="py-2.5 px-4">
+                    <td className="py-3 px-3 lg:px-4">
                       <div>
-                        <div className="font-medium text-slate-800 group-hover:text-[#294238] transition-colors text-sm line-clamp-1 leading-snug">
+                        <div className="font-medium text-slate-800 group-hover:text-[#35584e] transition-colors text-sm line-clamp-2 leading-snug">
                           {wh.name}
                         </div>
-                        <span className="font-mono text-xs text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200/80 inline-block mt-0.5">
+                        <span className="font-mono text-xs font-medium text-slate-700 bg-slate-100 px-1.5 py-0.5 rounded-sm border border-slate-300 inline-block mt-1">
                           {wh.code}
                         </span>
                       </div>
                     </td>
 
                     {/* Address */}
-                    <td className="py-2.5 px-4 text-slate-600">
+                    <td className="py-3 px-3 lg:px-4 text-slate-700">
                       <div className="flex items-start gap-1.5">
-                        <MapPin className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-                        <span className="line-clamp-1 text-sm">
-                          {wh.address || <span className="text-slate-400 italic">Chưa cập nhật địa chỉ</span>}
+                        <MapPin className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+                        <span className="line-clamp-2 text-sm leading-relaxed">
+                          {wh.address || <span className="text-slate-600 italic">Chưa cập nhật địa chỉ</span>}
                         </span>
                       </div>
                     </td>
 
                     {/* Manager */}
-                    <td className="py-2.5 px-4 text-slate-700 whitespace-nowrap">
+                    <td className="py-3 px-3 lg:px-4 text-slate-700">
                       {wh.manager ? (
-                        <div className="flex items-center gap-2">
-                          <UserCheck className="w-4 h-4 text-[#294238] shrink-0" />
-                          <div>
-                            <div className="font-medium text-slate-800 text-sm">
+                        <div className="flex items-start gap-2">
+                          <UserCheck className="w-4 h-4 text-[#35584e] shrink-0 mt-0.5" />
+                          <div className="min-w-0">
+                            <div className="font-medium text-slate-800 text-sm break-words">
                               {wh.manager.display_name || wh.manager.username}
                             </div>
                             {wh.manager.phone && (
-                              <div className="text-xs text-slate-400 font-medium">{wh.manager.phone}</div>
+                              <div className="text-xs text-slate-600 font-medium">{wh.manager.phone}</div>
                             )}
                           </div>
                         </div>
                       ) : (
-                        <span className="text-slate-400 text-sm italic">Chưa phân công</span>
+                        <span className="text-slate-600 text-sm">Chưa phân công</span>
                       )}
                     </td>
 
                     {/* Locations Count */}
-                    <td className="py-2.5 px-4 text-center whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg font-medium text-xs bg-slate-100 text-slate-700 border border-slate-200/80">
-                        <Layers className="w-3.5 h-3.5 text-slate-500" />
+                    <td className="py-3 px-3 lg:px-4 text-center whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-sm font-medium text-xs bg-[#edf3ef] text-[#294238] border border-[#d5ddda]">
+                        <Layers className="w-3.5 h-3.5 text-[#527565]" />
                         <span>{wh.locations?.length || 0} vị trí</span>
                       </span>
                     </td>
 
                     {/* Active Status */}
-                    <td className="py-2.5 px-4 text-center whitespace-nowrap">
+                    <td className="py-3 px-3 lg:px-4 text-center whitespace-nowrap">
                       {wh.is_active ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -511,13 +515,13 @@ export const WarehousesPage: React.FC = () => {
 
                     {/* Actions */}
                     <td
-                      className="py-2.5 px-4 text-right whitespace-nowrap"
+                      className="py-3 px-2 text-right whitespace-nowrap"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <div className="inline-flex items-center justify-end gap-1">
+                      <div className="inline-flex items-center justify-end gap-0">
                         <button
                           onClick={() => openLocationsDrawer(wh)}
-                          className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                          className="p-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-sm transition-colors cursor-pointer"
                           title="Quản lý vị trí kệ"
                         >
                           <Layers className="w-4 h-4" />
@@ -527,7 +531,7 @@ export const WarehousesPage: React.FC = () => {
                           <>
                             <button
                               onClick={() => openEditWarehouseModal(wh)}
-                              className="p-1.5 text-slate-400 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                              className="p-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-sm transition-colors cursor-pointer"
                               title="Chỉnh sửa kho"
                             >
                               <Edit3 className="w-4 h-4" />
@@ -541,7 +545,7 @@ export const WarehousesPage: React.FC = () => {
                                   name: wh.name,
                                 })
                               }
-                              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                              className="p-1 text-slate-600 hover:text-rose-700 hover:bg-rose-50 rounded-sm transition-colors cursor-pointer"
                               title="Xóa kho"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -554,16 +558,100 @@ export const WarehousesPage: React.FC = () => {
                 ))}
               </tbody>
             </table>
+            <div className="warehouses-mobile-list xl:hidden divide-y divide-slate-200">
+              {paginatedWarehouses.map((wh) => (
+                <article
+                  key={`mobile-${wh.id}`}
+                  onClick={() => openLocationsDrawer(wh)}
+                  className="warehouses-mobile-card p-3.5 sm:p-4 space-y-3 cursor-pointer"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-start gap-2.5">
+                      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center border border-[#d5ddda] bg-[#edf3ef] text-[#35584e]">
+                        <Building2 className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="break-words text-sm font-semibold text-slate-900">{wh.name}</h3>
+                        <span className="mt-1 inline-flex border border-slate-300 bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-medium text-slate-700">
+                          {wh.code}
+                        </span>
+                      </div>
+                    </div>
+                    <div
+                      className="flex shrink-0 items-center gap-0.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        onClick={() => openLocationsDrawer(wh)}
+                        className="p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                        title="Quản lý vị trí kệ"
+                      >
+                        <Layers className="h-4 w-4" />
+                      </button>
+                      {isAdmin && (
+                        <>
+                          <button
+                            onClick={() => openEditWarehouseModal(wh)}
+                            className="p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                            title="Chỉnh sửa kho"
+                          >
+                            <Edit3 className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={() => setDeleteTarget({ type: 'warehouse', id: wh.id, name: wh.name })}
+                            className="p-1.5 text-slate-600 hover:bg-rose-50 hover:text-rose-700"
+                            title="Xóa kho"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2 pl-[46px] text-sm leading-relaxed text-slate-700">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                    <span className="break-words">{wh.address || 'Chưa cập nhật địa chỉ'}</span>
+                  </div>
+
+                  <div className="flex items-start gap-2 pl-[46px] text-sm text-slate-700">
+                    <UserCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#35584e]" />
+                    <span className="break-words">
+                      {wh.manager?.display_name || wh.manager?.username || 'Chưa phân công'}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pl-[46px]">
+                    <span className="inline-flex items-center gap-1.5 border border-[#d5ddda] bg-[#edf3ef] px-2 py-1 text-xs font-medium text-[#294238]">
+                      <Layers className="h-3.5 w-3.5 text-[#527565]" />
+                      {wh.locations?.length || 0} vị trí
+                    </span>
+                    {wh.is_active ? (
+                      <span className="inline-flex items-center gap-1.5 border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                        Hoạt động
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 border border-slate-300 bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700">
+                        <span className="h-1.5 w-1.5 rounded-full bg-slate-500" />
+                        Tạm dừng
+                      </span>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+            </>
           )}
         </div>
 
         {/* Compact Pagination Bar */}
-        <div className="px-5 py-2.5 border-t border-slate-200/80 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <div className="flex items-center gap-3">
+        <div className="warehouses-pagination px-3 sm:px-5 py-2.5 border-t border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-700">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
             <span>
-              Hiển thị <span className="font-semibold text-slate-800">{paginatedWarehouses.length}</span> / {totalItems} kho hàng
+              Hiển thị <span className="font-semibold text-slate-900">{paginatedWarehouses.length}</span> / {totalItems} kho hàng
             </span>
-            <div className="flex items-center gap-1 text-[11px]">
+            <div className="flex items-center gap-1 text-[11px] text-slate-700">
               <span>Mỗi trang:</span>
               <select
                 value={pageSize}
@@ -571,7 +659,7 @@ export const WarehousesPage: React.FC = () => {
                   setPageSize(Number(e.target.value));
                   setPage(1);
                 }}
-                className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[11px] font-medium text-slate-700 cursor-pointer focus:outline-none"
+                className="px-1.5 py-0.5 bg-white border border-slate-300 rounded-sm text-[11px] font-medium text-slate-800 cursor-pointer focus:outline-none"
               >
                 <option value={10}>10</option>
                 <option value={15}>15</option>
@@ -581,7 +669,7 @@ export const WarehousesPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-slate-500 text-[11px]">
+            <span className="text-slate-700 text-[11px]">
               Trang {currentPage} / {totalPages}
             </span>
             <div className="flex items-center gap-1">

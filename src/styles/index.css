@@ -573,6 +573,89 @@ html.dark .categories-page .categories-mobile-list {
   background-color: #17211d !important;
 }
 
+.warehouses-page {
+  background-color: #f0f3f1;
+}
+
+.warehouses-page .warehouses-page-header {
+  border-color: #d5ddda;
+}
+
+.warehouses-page .warehouses-toolbar {
+  border-color: #d5ddda;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.warehouses-page .warehouses-status-tabs {
+  min-width: 0;
+}
+
+.warehouses-page .warehouses-table-shell {
+  border-color: #d5ddda;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.warehouses-page .warehouses-table {
+  table-layout: fixed;
+}
+
+.warehouses-page .warehouses-table thead {
+  background-color: #e9efeb;
+}
+
+.warehouses-page .warehouses-table thead th {
+  color: #53675d;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.warehouses-page .warehouses-table tbody tr {
+  border-color: #e4e9e6;
+}
+
+.warehouses-page .warehouses-mobile-list {
+  background-color: #fbfcfb;
+}
+
+.warehouses-page .warehouses-mobile-card + .warehouses-mobile-card {
+  border-color: #e4e9e6;
+}
+
+.warehouses-page .warehouses-mobile-card:hover {
+  background-color: #f1f5f2;
+}
+
+.warehouses-page .warehouses-pagination {
+  border-color: #d5ddda;
+}
+
+html.dark .warehouses-page {
+  background-color: #131820;
+}
+
+html.dark .warehouses-page .warehouses-toolbar,
+html.dark .warehouses-page .warehouses-table-shell,
+html.dark .warehouses-page .warehouses-mobile-list {
+  border-color: #2b3544 !important;
+  background-color: #1b222c !important;
+}
+
+html.dark .warehouses-page .warehouses-table thead {
+  background-color: #212e2a !important;
+}
+
+html.dark .warehouses-page .warehouses-table tbody tr:hover,
+html.dark .warehouses-page .warehouses-mobile-card:hover {
+  background-color: #242f3b !important;
+}
+
+html.dark .warehouses-page .warehouses-pagination {
+  border-color: #2b3544 !important;
+  background-color: #1b222c !important;
+}
+
 html.dark .categories-page .categories-table thead {
   background-color: #202e28 !important;
 }

@@ -656,6 +656,88 @@ html.dark .warehouses-page .warehouses-pagination {
   background-color: #1b222c !important;
 }
 
+<<<<<<< Updated upstream
+=======
+.suppliers-page {
+  background-color: #f0f3f1;
+}
+
+.suppliers-page .suppliers-page-header {
+  border-color: #d5ddda;
+}
+
+.suppliers-page .suppliers-toolbar {
+  border-color: #d5ddda;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.suppliers-page .suppliers-status-tabs {
+  min-width: 0;
+}
+
+.suppliers-page .suppliers-table-shell {
+  border-color: #d5ddda;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.suppliers-page .suppliers-table thead {
+  background-color: #e9efeb;
+}
+
+.suppliers-page .suppliers-table thead th {
+  color: #53675d;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.suppliers-page .suppliers-table tbody tr {
+  border-color: #e4e9e6;
+}
+
+.suppliers-page .suppliers-mobile-list {
+  background-color: #fbfcfb;
+}
+
+.suppliers-page .suppliers-mobile-card + .suppliers-mobile-card {
+  border-color: #e4e9e6;
+}
+
+.suppliers-page .suppliers-mobile-card:hover {
+  background-color: #f1f5f2;
+}
+
+.suppliers-page .suppliers-pagination {
+  border-color: #d5ddda;
+}
+
+html.dark .suppliers-page {
+  background-color: #131820;
+}
+
+html.dark .suppliers-page .suppliers-toolbar,
+html.dark .suppliers-page .suppliers-table-shell,
+html.dark .suppliers-page .suppliers-mobile-list {
+  border-color: #2b3544 !important;
+  background-color: #1b222c !important;
+}
+
+html.dark .suppliers-page .suppliers-table thead {
+  background-color: #212e2a !important;
+}
+
+html.dark .suppliers-page .suppliers-table tbody tr:hover,
+html.dark .suppliers-page .suppliers-mobile-card:hover {
+  background-color: #242f3b !important;
+}
+
+html.dark .suppliers-page .suppliers-pagination {
+  border-color: #2b3544 !important;
+  background-color: #1b222c !important;
+}
+
+>>>>>>> Stashed changes
 html.dark .categories-page .categories-table thead {
   background-color: #202e28 !important;
 }

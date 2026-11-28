@@ -126,14 +126,14 @@ export const CustomersPage: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 px-6 sm:px-8 py-4 max-w-[1560px] w-full mx-auto space-y-3.5">
+    <div className="customers-page min-w-0 flex-1 flex flex-col min-h-0 px-3 sm:px-6 lg:px-8 py-4 max-w-[1560px] w-full mx-auto space-y-3.5">
       {/* PAGE HEADER */}
-      <div className="shrink-0 flex items-center justify-between gap-4 pb-2 border-b border-slate-100 min-h-[52px]">
+      <div className="customers-page-header shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 min-h-[52px]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight">
             Khách hàng & Đại lý
           </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-sm text-slate-600 mt-1">
             Quản lý danh sách đối tác khách hàng, nhà phân phối, hạn mức công nợ và xuất bán hàng hóa
           </p>
         </div>
@@ -141,7 +141,7 @@ export const CustomersPage: React.FC = () => {
         {isManagerOrAdmin && (
           <button
             onClick={handleOpenCreate}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#294238] hover:bg-[#20372e] text-white rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#294238] hover:bg-[#20372e] text-white rounded-sm text-sm font-semibold transition-colors cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>Thêm khách hàng</span>
@@ -150,27 +150,28 @@ export const CustomersPage: React.FC = () => {
       </div>
 
       {/* TOOLBAR */}
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 flex-1 min-w-[300px]">
+      <div className="customers-toolbar shrink-0 bg-white p-3 sm:p-3.5 border border-slate-200 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 min-h-[58px]">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 flex-1 min-w-0">
           {/* Search Input */}
-          <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <div className="relative w-full sm:w-72 max-w-full">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm theo tên khách, mã KH, SĐT..."
-              className="w-full pl-9 pr-3.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#294238]/20 focus:border-[#294238] transition-all shadow-2xs"
+              className="w-full pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-300 rounded-sm text-sm font-medium text-slate-800 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#527565]/20 focus:border-[#527565] focus:bg-white transition-colors"
             />
           </div>
 
           {/* Customer Type Filter */}
-          <div className="inline-flex rounded-xl p-0.5 bg-slate-100 border border-slate-200/80 text-xs font-medium">
+          <div className="customers-type-tabs flex w-full sm:w-auto items-center gap-1 bg-slate-100 p-1 rounded-sm text-xs font-medium overflow-x-auto">
             <button
               onClick={() => setTypeFilter('ALL')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+              aria-pressed={typeFilter === 'ALL'}
+              className={`px-2.5 py-2 whitespace-nowrap rounded-sm transition-colors cursor-pointer ${
                 typeFilter === 'ALL'
-                  ? 'bg-white text-slate-900 shadow-2xs font-semibold'
+                  ? 'bg-[#294238] text-white font-semibold'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -178,46 +179,50 @@ export const CustomersPage: React.FC = () => {
             </button>
             <button
               onClick={() => setTypeFilter('RETAIL')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+              aria-pressed={typeFilter === 'RETAIL'}
+              className={`px-2.5 py-2 whitespace-nowrap rounded-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
                 typeFilter === 'RETAIL'
-                  ? 'bg-white text-slate-900 shadow-2xs font-semibold'
+                  ? 'bg-[#294238] text-white font-semibold'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <ShoppingBag className="w-3.5 h-3.5 text-blue-500" />
+              <ShoppingBag className={`w-3.5 h-3.5 ${typeFilter === 'RETAIL' ? 'text-white' : 'text-blue-700'}`} />
               <span>Khách lẻ</span>
             </button>
             <button
               onClick={() => setTypeFilter('WHOLESALE')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+              aria-pressed={typeFilter === 'WHOLESALE'}
+              className={`px-2.5 py-2 whitespace-nowrap rounded-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
                 typeFilter === 'WHOLESALE'
-                  ? 'bg-white text-slate-900 shadow-2xs font-semibold'
+                  ? 'bg-[#294238] text-white font-semibold'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Store className="w-3.5 h-3.5 text-indigo-500" />
+              <Store className={`w-3.5 h-3.5 ${typeFilter === 'WHOLESALE' ? 'text-white' : 'text-indigo-700'}`} />
               <span>Khách buôn / sỉ</span>
             </button>
             <button
               onClick={() => setTypeFilter('DISTRIBUTOR')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+              aria-pressed={typeFilter === 'DISTRIBUTOR'}
+              className={`px-2.5 py-2 whitespace-nowrap rounded-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
                 typeFilter === 'DISTRIBUTOR'
-                  ? 'bg-white text-slate-900 shadow-2xs font-semibold'
+                  ? 'bg-[#294238] text-white font-semibold'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Building className="w-3.5 h-3.5 text-purple-500" />
+              <Building className={`w-3.5 h-3.5 ${typeFilter === 'DISTRIBUTOR' ? 'text-white' : 'text-purple-700'}`} />
               <span>Đại lý phân phối</span>
             </button>
           </div>
 
           {/* Status Filter Tabs */}
-          <div className="inline-flex rounded-xl p-0.5 bg-slate-100 border border-slate-200/80 text-xs font-medium">
+          <div className="customers-status-tabs flex w-full sm:w-auto items-center gap-1 bg-slate-100 p-1 rounded-sm text-xs sm:text-sm font-medium overflow-x-auto">
             <button
               onClick={() => setStatusFilter('ALL')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+              aria-pressed={statusFilter === 'ALL'}
+              className={`px-2.5 sm:px-3 py-2 whitespace-nowrap rounded-sm transition-colors cursor-pointer ${
                 statusFilter === 'ALL'
-                  ? 'bg-white text-slate-900 shadow-2xs font-semibold'
+                  ? 'bg-[#294238] text-white font-semibold'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -225,9 +230,10 @@ export const CustomersPage: React.FC = () => {
             </button>
             <button
               onClick={() => setStatusFilter('ACTIVE')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+              aria-pressed={statusFilter === 'ACTIVE'}
+              className={`px-2.5 sm:px-3 py-2 whitespace-nowrap rounded-sm transition-colors cursor-pointer ${
                 statusFilter === 'ACTIVE'
-                  ? 'bg-white text-emerald-700 shadow-2xs font-semibold'
+                  ? 'bg-[#294238] text-white font-semibold'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -235,9 +241,10 @@ export const CustomersPage: React.FC = () => {
             </button>
             <button
               onClick={() => setStatusFilter('INACTIVE')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
+              aria-pressed={statusFilter === 'INACTIVE'}
+              className={`px-2.5 sm:px-3 py-2 whitespace-nowrap rounded-sm transition-colors cursor-pointer ${
                 statusFilter === 'INACTIVE'
-                  ? 'bg-white text-rose-700 shadow-2xs font-semibold'
+                  ? 'bg-[#294238] text-white font-semibold'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -247,21 +254,19 @@ export const CustomersPage: React.FC = () => {
         </div>
 
         {/* Refresh button */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => fetchCustomers()}
-            disabled={loading}
-            title="Làm mới danh sách"
-            className="p-1.5 border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 rounded-xl transition-all shadow-2xs cursor-pointer disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-        </div>
+        <button
+          onClick={() => fetchCustomers()}
+          disabled={loading}
+          title="Làm mới danh sách"
+          className="p-2.5 self-end sm:self-auto border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 hover:text-slate-900 rounded-sm transition-colors cursor-pointer disabled:opacity-50"
+        >
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+        </button>
       </div>
 
       {/* TABLE CONTAINER */}
-      <div className="flex-1 min-h-0 bg-white rounded-2xl border border-slate-200/90 shadow-xs flex flex-col overflow-hidden">
-        <div className="flex-1 overflow-auto custom-scrollbar">
+      <div className="customers-table-shell flex-1 min-h-0 bg-white border border-slate-200 flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 min-w-0 overflow-auto custom-scrollbar">
           <CustomerTable
             customers={customers}
             loading={loading}
@@ -274,23 +279,23 @@ export const CustomersPage: React.FC = () => {
         </div>
 
         {/* PAGINATION FOOTER */}
-        <div className="shrink-0 px-4 py-2.5 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="customers-pagination shrink-0 px-3 sm:px-5 py-2.5 border-t border-slate-200 bg-slate-50/60 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-700">
           <div className="flex items-center gap-2">
             <span>Hiển thị</span>
             <select
               value={limit}
               onChange={(e) => setLimit(Number(e.target.value))}
-              className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+              className="bg-white border border-slate-300 rounded-sm px-2 py-1 text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
             >
               <option value={10}>10</option>
               <option value={20}>20</option>
               <option value={50}>50</option>
             </select>
-            <span>trên tổng số <strong className="text-slate-800">{total}</strong> khách hàng</span>
+            <span>trên tổng số <strong className="text-slate-900">{total}</strong> khách hàng</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="font-medium text-slate-600">
+            <span className="font-semibold text-slate-800">
               Trang {page} / {totalPages}
             </span>
             <div className="inline-flex rounded-lg border border-slate-200 bg-white shadow-2xs overflow-hidden">

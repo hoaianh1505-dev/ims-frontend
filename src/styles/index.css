@@ -656,8 +656,6 @@ html.dark .warehouses-page .warehouses-pagination {
   background-color: #1b222c !important;
 }
 
-<<<<<<< Updated upstream
-=======
 .suppliers-page {
   background-color: #f0f3f1;
 }
@@ -737,7 +735,86 @@ html.dark .suppliers-page .suppliers-pagination {
   background-color: #1b222c !important;
 }
 
->>>>>>> Stashed changes
+.customers-page {
+  background-color: #f0f3f1;
+}
+
+.customers-page .customers-page-header {
+  border-color: #d5ddda;
+}
+
+.customers-page .customers-toolbar {
+  border-color: #d5ddda;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.customers-page .customers-type-tabs,
+.customers-page .customers-status-tabs {
+  min-width: 0;
+}
+
+.customers-page .customers-table-shell {
+  border-color: #d5ddda;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.customers-page .customers-table thead {
+  background-color: #e9efeb;
+}
+
+.customers-page .customers-table thead th {
+  color: #53675d;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.customers-page .customers-table tbody tr {
+  border-color: #e4e9e6;
+}
+
+.customers-page .customers-mobile-list {
+  background-color: #fbfcfb;
+}
+
+.customers-page .customers-mobile-card + .customers-mobile-card {
+  border-color: #e4e9e6;
+}
+
+.customers-page .customers-mobile-card:hover {
+  background-color: #f1f5f2;
+}
+
+.customers-page .customers-pagination {
+  border-color: #d5ddda;
+}
+
+html.dark .customers-page {
+  background-color: #131820;
+}
+
+html.dark .customers-page .customers-toolbar,
+html.dark .customers-page .customers-table-shell,
+html.dark .customers-page .customers-mobile-list {
+  border-color: #2b3544 !important;
+  background-color: #1b222c !important;
+}
+
+html.dark .customers-page .customers-table thead {
+  background-color: #212e2a !important;
+}
+
+html.dark .customers-page .customers-table tbody tr:hover,
+html.dark .customers-page .customers-mobile-card:hover {
+  background-color: #242f3b !important;
+}
+
+html.dark .customers-page .customers-pagination {
+  border-color: #2b3544 !important;
+  background-color: #1b222c !important;
+}
+
 html.dark .categories-page .categories-table thead {
   background-color: #202e28 !important;
 }

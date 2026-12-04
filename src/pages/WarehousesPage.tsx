@@ -22,6 +22,38 @@ import { Warehouse, WarehouseLocation } from '../types/warehouse.types';
 import { useAuthStore } from '../stores/auth.store';
 import { showToast } from '../utils/toast.util';
 
+const isWarehouseLocation = (value: unknown): value is WarehouseLocation => {
+  if (!value || typeof value !== 'object') return false;
+
+  const location = value as Partial<WarehouseLocation>;
+  return (
+    typeof location.id === 'string' &&
+    typeof location.code === 'string' &&
+    typeof location.name === 'string'
+  );
+};
+
+const normalizeLocations = (value: unknown): WarehouseLocation[] => {
+  if (Array.isArray(value)) {
+    return value.filter((location: unknown): location is WarehouseLocation =>
+      isWarehouseLocation(location),
+    );
+  }
+
+  if (!value || typeof value !== 'object') return [];
+
+  const response = value as Record<string, unknown>;
+  for (const key of ['data', 'items', 'locations']) {
+    const nested = response[key];
+    if (nested === undefined || nested === null) continue;
+
+    const normalized = normalizeLocations(nested);
+    if (normalized.length > 0 || Array.isArray(nested)) return normalized;
+  }
+
+  return [];
+};
+
 export const WarehousesPage: React.FC = () => {
   const { user } = useAuthStore();
   const isAdmin = user?.role === 'ADMIN';
@@ -117,10 +149,11 @@ export const WarehousesPage: React.FC = () => {
     setLoadingLocations(true);
     try {
       const data = await warehousesService.getLocations(warehouseId);
-      setLocations(data || []);
+      setLocations(normalizeLocations(data));
     } catch (err) {
       console.error('Lỗi tải vị trí kệ:', err);
       showNotify('error', 'Không thể tải danh sách vị trí kệ');
+      setLocations([]);
     } finally {
       setLoadingLocations(false);
     }
@@ -128,6 +161,7 @@ export const WarehousesPage: React.FC = () => {
 
   const openLocationsDrawer = (wh: Warehouse) => {
     setActiveDrawerWarehouse(wh);
+    setLocations([]);
     setIsAddingLocation(false);
     setEditingLocation(null);
     setLocError('');
@@ -867,7 +901,7 @@ export const WarehousesPage: React.FC = () => {
                 ) : locations.length === 0 ? (
                   <div className="py-12 text-center text-slate-400 space-y-1">
                     <Layers className="w-8 h-8 mx-auto text-slate-300 stroke-1" />
-                    <div className="text-xs font-medium text-slate-600">Kho này chưa có vị trí kệ nào</div>
+                    <div className="text-xs font-medium text-slate-600">Chưa có vị trí kệ</div>
                     <div className="text-[11px] text-slate-400">Nhấn "Thêm vị trí" để phân loại khu vực xếp hàng.</div>
                   </div>
                 ) : (

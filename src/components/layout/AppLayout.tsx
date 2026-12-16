@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
+import { MobileBottomNav } from './MobileBottomNav';
 import { AIAssistantWidget } from '../assistant/AIAssistantWidget';
 import { useAuthStore } from '../../stores/auth.store';
 import { authService } from '../../services/auth.service';
@@ -38,7 +39,7 @@ export const AppLayout: React.FC = () => {
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         <Header onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)} />
 
-        <main className="flex-1 flex flex-col min-h-0 overflow-y-auto">
+        <main className="flex-1 flex flex-col min-h-0 overflow-y-auto pb-16 lg:pb-0">
           <div key={location.pathname} className="flex-1 flex flex-col min-h-0 animate-page-enter">
             <Suspense
               fallback={
@@ -53,6 +54,9 @@ export const AppLayout: React.FC = () => {
           </div>
         </main>
       </div>
+
+      {/* Thanh điều hướng dưới đáy kiểu Mobile App (chỉ hiện trên điện thoại/tablet < lg) */}
+      <MobileBottomNav />
 
       {/* Trợ lý AI Quản Lý Kho Hàng (Bóng chat nổi góc dưới bên phải - Stateless) */}
       <AIAssistantWidget />

@@ -529,7 +529,58 @@ export const StocktakingPage: React.FC = () => {
               </p>
             </div>
           ) : (
-            <table className="w-full text-left text-xs text-slate-700">
+            <>
+              {/* MOBILE CARD VIEW (< 768px) */}
+              <div className="md:hidden divide-y divide-slate-100">
+                {sessions.map((s) => {
+                  const meta = STATUS_META[s.status] || STATUS_META.IN_PROGRESS;
+                  const diffQty = Number(s.total_diff_quantity || 0);
+                  return (
+                    <div
+                      key={`m-${s.id}`}
+                      onClick={() => openSessionDetail(s)}
+                      className="p-3.5 hover:bg-slate-50/80 transition-colors cursor-pointer space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-bold text-slate-900">
+                          {s.code}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 ${meta.badgeClass}`}
+                        >
+                          {meta.icon}
+                          {meta.label}
+                        </span>
+                      </div>
+                      <div className="text-xs font-semibold text-slate-800 truncate">
+                        {s.title}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                        <span className="truncate max-w-[55%]">
+                          {s.warehouse?.code || s.warehouse?.name || '—'}
+                        </span>
+                        <span className="font-mono font-bold shrink-0">
+                          {Number(s.total_counted_quantity || 0)}/{Number(s.total_system_quantity || 0)}
+                          <span
+                            className={`ml-1.5 ${
+                              diffQty > 0
+                                ? 'text-emerald-600'
+                                : diffQty < 0
+                                ? 'text-rose-600'
+                                : 'text-slate-400'
+                            }`}
+                          >
+                            ({diffQty > 0 ? `+${diffQty}` : diffQty})
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* DESKTOP TABLE VIEW */}
+              <table className="hidden md:table w-full text-left text-xs text-slate-700">
               <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider sticky top-0 z-10">
                 <tr>
                   <th className="px-4 py-3">Mã / Tiêu đề</th>
@@ -638,6 +689,7 @@ export const StocktakingPage: React.FC = () => {
                 })}
               </tbody>
             </table>
+            </>
           )}
         </div>
 

@@ -1,0 +1,31 @@
+{
+  "name": "IMS - Hệ Thống Quản Lý Kho Thông Minh",
+  "short_name": "IMS Kho",
+  "description": "Ứng dụng quản lý kho đa chi nhánh, quét mã vạch, đơn mua hàng PO, kiểm kê và Trợ lý AI",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#EDF0F5",
+  "theme_color": "#294238",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/favicon-64.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

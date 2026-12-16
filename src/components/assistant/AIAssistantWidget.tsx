@@ -222,7 +222,7 @@ export const AIAssistantWidget: React.FC = () => {
          ======================================================== */}
       {isOpen && (
         <div
-          className="fixed bottom-20 right-4 sm:bottom-6 sm:right-[88px] z-50 w-[calc(100vw-32px)] sm:w-[460px] h-[580px] max-h-[calc(100vh-100px)] bg-white dark:bg-[#161b22] rounded-2xl shadow-2xl border border-slate-300/80 dark:border-[#384252] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-2 sm:slide-in-from-right-4 zoom-in-95 duration-200 select-text"
+          className="fixed bottom-[140px] right-3 lg:bottom-6 lg:right-[88px] z-50 w-[calc(100vw-24px)] sm:w-[460px] h-[480px] sm:h-[580px] max-h-[calc(100vh-160px)] lg:max-h-[calc(100vh-100px)] bg-white dark:bg-[#161b22] rounded-2xl shadow-2xl border border-slate-300/80 dark:border-[#384252] flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-2 sm:slide-in-from-right-4 zoom-in-95 duration-200 select-text"
         >
           {/* Header */}
           <div className="bg-[#1B2129] text-white p-3.5 px-4 flex items-center justify-between border-b border-[#262E38] shrink-0 select-none">
@@ -378,12 +378,12 @@ export const AIAssistantWidget: React.FC = () => {
       {/* ========================================================
           2. FLOATING BOT BUTTON (Cố định góc dưới bên phải)
          ======================================================== */}
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 select-none">
+      <div className="fixed bottom-[76px] right-3 lg:bottom-6 lg:right-6 z-40 select-none">
         <button
           type="button"
           data-round="true"
           onClick={() => setIsOpen(!isOpen)}
-          className="relative group w-14 h-14 rounded-full shadow-lg transition-all duration-200 cursor-pointer flex items-center justify-center bg-[#294238] hover:bg-[#20372e] border border-[#467360]/60 text-white hover:scale-105 active:scale-95"
+          className="relative group w-12 h-12 lg:w-14 lg:h-14 rounded-full shadow-lg transition-all duration-200 cursor-pointer flex items-center justify-center bg-[#294238] hover:bg-[#20372e] border border-[#467360]/60 text-white hover:scale-105 active:scale-95"
           title={isOpen ? 'Đóng Trợ lý kho AI' : 'Mở Trợ lý kho AI'}
         >
           {isOpen ? (

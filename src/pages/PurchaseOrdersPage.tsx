@@ -454,9 +454,60 @@ export const PurchaseOrdersPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. TABLE */}
+      {/* 3. TABLE & MOBILE CARDS */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden flex-1 flex flex-col justify-between">
-        <div className="overflow-x-auto">
+        {/* MOBILE CARD VIEW (< 768px) */}
+        <div className="md:hidden divide-y divide-slate-200">
+          {loading ? (
+            <div className="text-center py-12 text-slate-500 text-xs font-medium">
+              <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-[#294238]" />
+              Đang nạp danh sách đơn đặt hàng...
+            </div>
+          ) : orders.length === 0 ? (
+            <div className="text-center py-12 text-slate-500 text-xs font-medium">
+              <ShoppingCart className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-400" />
+              Chưa có đơn đặt hàng nào phù hợp
+            </div>
+          ) : (
+            orders.map((po) => {
+              const meta = STATUS_META[po.status] || STATUS_META.DRAFT;
+              const itemCount = po.items?.length || 0;
+              return (
+                <div
+                  key={`m-po-${po.id}`}
+                  onClick={() => setActiveOrder(po)}
+                  className="p-3.5 hover:bg-slate-50/80 transition-colors cursor-pointer space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-xs font-bold text-slate-900">
+                      {po.code}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${meta.badgeClass}`}
+                    >
+                      {meta.icon}
+                      {meta.label}
+                    </span>
+                  </div>
+                  <div className="text-xs font-semibold text-slate-800 truncate">
+                    {po.supplier?.name || 'Chưa xác định'}
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="text-slate-500 truncate max-w-[50%]">
+                      {po.warehouse?.code || po.warehouse?.name || 'Kho tổng'} · {itemCount} món
+                    </span>
+                    <span className="font-mono font-bold text-slate-900 shrink-0">
+                      {formatCurrency(Number(po.total_amount || 0))}
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* DESKTOP TABLE VIEW */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-sm text-slate-800">
             <thead className="bg-slate-100 text-xs font-bold text-slate-700 uppercase tracking-wider border-b border-slate-200">
               <tr>

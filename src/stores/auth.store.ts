@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { User, LoginPayload } from '../types/auth.types';
 import { authService } from '../services/auth.service';
+import { apiCache } from '../services/api.client';
 
 interface AuthState {
   user: User | null;
@@ -35,6 +36,10 @@ export const useAuthStore = create<AuthState>((set) => ({
     try {
       const data = await authService.login(payload);
       localStorage.setItem('ims_access_token', data.access_token);
+      if (data.refresh_token) {
+        localStorage.setItem('ims_refresh_token', data.refresh_token);
+      }
+      apiCache.clear();
       let userObj = data.user;
       try {
         const fresh = await authService.getProfile();
@@ -67,7 +72,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: async () => {
     await authService.logout();
     localStorage.removeItem('ims_access_token');
+    localStorage.removeItem('ims_refresh_token');
     localStorage.removeItem('ims_user');
+    apiCache.clear();
     set({
       user: null,
       token: null,

@@ -82,17 +82,19 @@ export const NotificationDropdown: React.FC = () => {
         eventSource = notificationsService.createEventSource();
         if (!eventSource) return;
 
-        eventSource.onmessage = (event) => {
+        const handleIncomingNotification = (event: MessageEvent) => {
           try {
             const newNotif: AppNotification = JSON.parse(event.data);
             if (!newNotif || !newNotif.id) return;
 
-            // Prepend new notification to state
-            setNotifications((prev) => [
-              newNotif,
-              ...prev.filter((n) => n.id !== newNotif.id),
-            ]);
-            setUnreadCount((prev) => prev + 1);
+            // Prepend new notification to state (deduplicated by id)
+            setNotifications((prev) => {
+              const exists = prev.some((n) => n.id === newNotif.id);
+              if (!exists) {
+                setUnreadCount((count) => count + 1);
+              }
+              return [newNotif, ...prev.filter((n) => n.id !== newNotif.id)];
+            });
             setHasNewAlert(true);
 
             // Trigger sonner toast based on severity
@@ -115,6 +117,10 @@ export const NotificationDropdown: React.FC = () => {
           }
         };
 
+        // Backend gửi event tên 'notification' (type: 'notification'); lắng nghe cả 2 để tương thích tuyệt đối
+        eventSource.addEventListener('notification', handleIncomingNotification as EventListener);
+        eventSource.onmessage = handleIncomingNotification;
+
         eventSource.onerror = async () => {
           if (eventSource) {
             eventSource.close();
@@ -123,9 +129,10 @@ export const NotificationDropdown: React.FC = () => {
           // Thử làm mới token nếu kết nối bị gián đoạn do token hết hạn
           try {
             const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+            const storedRefreshToken = localStorage.getItem('ims_refresh_token');
             const refreshRes = await axios.post(
               `${baseURL}/auth/refresh`,
-              {},
+              storedRefreshToken ? { refresh_token: storedRefreshToken } : {},
               { withCredentials: true }
             );
             const freshToken =

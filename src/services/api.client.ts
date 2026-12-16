@@ -78,7 +78,11 @@ const rawGet = apiClient.get.bind(apiClient);
   url: string,
   config?: AxiosRequestConfig<D>
 ): Promise<R> {
+  const isBlobRequest = config?.responseType === 'blob' || config?.responseType === 'arraybuffer';
+  const isRealtimeEndpoint = url.includes('/notifications') || url.includes('/auth/profile');
   const bypassCache =
+    isBlobRequest ||
+    isRealtimeEndpoint ||
     (config?.headers as any)?.['x-no-cache'] ||
     (config?.headers as any)?.['x-cache-bypass'];
 
@@ -100,8 +104,8 @@ const rawGet = apiClient.get.bind(apiClient);
 
   const response = await rawGet(url, config);
 
-  // Cache successful GET responses
-  if (response.status === 200 && response.data) {
+  // Cache successful JSON GET responses (skip blobs & realtime notifications)
+  if (!bypassCache && response.status === 200 && response.data) {
     cacheStore.set(cacheKey, {
       data: response.data,
       timestamp: Date.now(),
@@ -122,8 +126,18 @@ apiClient.interceptors.response.use(
       const baseRoute = cleanPath.split('/')[0];
       if (baseRoute) {
         apiCache.invalidate(baseRoute);
-        // Mutations ảnh hưởng đến thống kê tồn kho nên luôn xóa cache dashboard
+        // Mutations ảnh hưởng đến thống kê tồn kho, lịch sử giao dịch & cảnh báo
         apiCache.invalidate('dashboard');
+        if (['stock-transactions', 'purchase-orders', 'stocktaking', 'import'].includes(baseRoute)) {
+          apiCache.invalidate('inventory');
+          apiCache.invalidate('stock-transactions');
+          apiCache.invalidate('products');
+          apiCache.invalidate('customers');
+          apiCache.invalidate('purchase-orders');
+          apiCache.invalidate('stocktaking');
+          apiCache.invalidate('notifications');
+          apiCache.invalidate('audit-logs');
+        }
       } else {
         apiCache.clear();
       }
@@ -143,9 +157,10 @@ apiClient.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
+        const storedRefreshToken = localStorage.getItem('ims_refresh_token');
         const refreshResponse = await axios.post(
           `${BASE_URL}/auth/refresh`,
-          {},
+          storedRefreshToken ? { refresh_token: storedRefreshToken } : {},
           { withCredentials: true },
         );
 
@@ -159,7 +174,9 @@ apiClient.interceptors.response.use(
         }
       } catch (refreshError) {
         localStorage.removeItem('ims_access_token');
+        localStorage.removeItem('ims_refresh_token');
         localStorage.removeItem('ims_user');
+        apiCache.clear();
         window.location.href = '/login';
         return Promise.reject(refreshError);
       }

@@ -18,7 +18,9 @@ import {
   AlertTriangle,
   Filter,
   FileCheck2,
+  ScanBarcode,
 } from 'lucide-react';
+import { BarcodeScannerModal } from '../components/common/BarcodeScannerModal';
 import {
   StocktakingSession,
   StocktakingStatus,
@@ -96,6 +98,55 @@ export const StocktakingPage: React.FC = () => {
   const [onlyDiscrepant, setOnlyDiscrepant] = useState(false);
   const [savingCounts, setSavingCounts] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [scanFeedback, setScanFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+    code: string;
+  } | null>(null);
+
+  const handleStocktakingBarcodeScan = (rawCode: string) => {
+    const code = rawCode.trim();
+    if (!code || !activeSession) return;
+    const lower = code.toLowerCase();
+
+    const matchedItem = (activeSession.items || []).find(
+      (it) =>
+        (it.product?.barcode && it.product.barcode.toLowerCase() === lower) ||
+        (it.product?.sku && it.product.sku.toLowerCase() === lower)
+    );
+
+    if (!matchedItem) {
+      const msg = 'Sản phẩm này không nằm trong danh sách phiên kiểm kê hiện tại';
+      setScanFeedback({ type: 'error', message: msg, code });
+      showToast.error(`${msg} (${code})`);
+      return;
+    }
+
+    setCountDrafts((prev) => {
+      const existing = prev[matchedItem.id];
+      const baseQty =
+        existing?.counted_quantity ??
+        matchedItem.counted_quantity ??
+        matchedItem.system_quantity ??
+        0;
+      const nextQty = Number(baseQty) + 1;
+      const sku = matchedItem.product?.sku || '';
+      const name = matchedItem.product?.name || '';
+      setScanFeedback({
+        type: 'success',
+        message: `Đã kiểm đếm +1 [${sku}] ${name} (Thực đếm: ${nextQty} / Hệ thống: ${matchedItem.system_quantity})`,
+        code,
+      });
+      return {
+        ...prev,
+        [matchedItem.id]: {
+          counted_quantity: nextQty,
+          note: existing?.note ?? matchedItem.note ?? '',
+        },
+      };
+    });
+  };
 
   // Confirm Dialog state
   const [confirmAction, setConfirmAction] = useState<{
@@ -815,15 +866,30 @@ export const StocktakingPage: React.FC = () => {
 
               {/* Filter bar inside drawer */}
               <div className="px-6 py-2.5 bg-slate-50/50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="relative w-full sm:w-72">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={itemSearch}
-                    onChange={(e) => setItemSearch(e.target.value)}
-                    placeholder="Lọc sản phẩm, mã SKU, vị trí kệ..."
-                    className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-slate-400"
-                  />
+                <div className="flex items-center gap-2 w-full sm:w-auto flex-1 max-w-md">
+                  <div className="relative flex-1 min-w-0">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={itemSearch}
+                      onChange={(e) => setItemSearch(e.target.value)}
+                      placeholder="Lọc sản phẩm, mã SKU, vị trí kệ..."
+                      className="w-full pl-8 pr-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:border-slate-400"
+                    />
+                  </div>
+                  {activeSession.status === 'IN_PROGRESS' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setScanFeedback(null);
+                        setIsScannerOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#294238] hover:bg-[#1f332b] text-white rounded-lg text-xs font-semibold shrink-0 cursor-pointer transition-colors"
+                    >
+                      <ScanBarcode className="w-3.5 h-3.5" />
+                      <span>Quét kiểm đếm (+1)</span>
+                    </button>
+                  )}
                 </div>
 
                 <label className="inline-flex items-center gap-2 cursor-pointer select-none font-semibold text-slate-700">
@@ -1110,6 +1176,16 @@ export const StocktakingPage: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Camera Barcode Scanner for Stocktaking */}
+      <BarcodeScannerModal
+        isOpen={isScannerOpen}
+        continuous
+        title="Quét mã vạch kiểm đếm thực tế (+1)"
+        subtitle="Mỗi lần quét mã EAN-13 / SKU sẽ tự động cộng +1 vào cột Thực đếm của sản phẩm"
+        lastFeedback={scanFeedback}
+        onScan={handleStocktakingBarcodeScan}
+        onClose={() => setIsScannerOpen(false)}
+      />
     </div>
   );
 };

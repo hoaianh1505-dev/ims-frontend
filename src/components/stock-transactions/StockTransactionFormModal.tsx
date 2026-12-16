@@ -5,7 +5,9 @@ import {
   Trash2,
   Loader2,
   ArrowLeftRight,
+  ScanBarcode,
 } from 'lucide-react';
+import { BarcodeScannerModal } from '../common/BarcodeScannerModal';
 import {
   StockTransactionType,
 } from '../../types/stock-transaction.types';
@@ -116,6 +118,12 @@ export const StockTransactionFormModal: React.FC<StockTransactionFormModalProps>
   const [note, setNote] = useState('');
   const [rows, setRows] = useState<FormRowItem[]>([createEmptyRow()]);
   const [submitting, setSubmitting] = useState(false);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
+  const [scanFeedback, setScanFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+    code: string;
+  } | null>(null);
 
   // Internal customer list fallback
   const [internalCustomers, setInternalCustomers] = useState<Customer[]>(customers);
@@ -150,6 +158,8 @@ export const StockTransactionFormModal: React.FC<StockTransactionFormModalProps>
       setReferenceNo('');
       setNote('');
       setRows([createEmptyRow()]);
+      setIsScannerOpen(false);
+      setScanFeedback(null);
     }
   }, [isOpen, initialType, initialSupplierId, initialCustomerId, warehouses]);
 
@@ -263,6 +273,84 @@ export const StockTransactionFormModal: React.FC<StockTransactionFormModalProps>
 
   const handleAddRow = () => {
     setRows((prev) => [...prev, createEmptyRow()]);
+  };
+
+  const handleBarcodeScanItem = (rawCode: string) => {
+    const code = rawCode.trim();
+    if (!code) return;
+    const lower = code.toLowerCase();
+
+    const matched = products.find(
+      (p) =>
+        (p.barcode && p.barcode.toLowerCase() === lower) ||
+        p.sku.toLowerCase() === lower
+    );
+
+    if (!matched) {
+      const errMsg = 'Không tìm thấy sản phẩm khớp mã này';
+      setScanFeedback({ type: 'error', message: errMsg, code });
+      showToast.error(`${errMsg} (${code})`);
+      return;
+    }
+
+    const defaultPrice =
+      txType === 'EXPORT'
+        ? Number(matched.selling_price || 0)
+        : Number(matched.cost_price || 0);
+
+    // Ưu tiên chọn sẵn kệ đang có hàng nếu là xuất/chuyển kho
+    const matchedStockRec = warehouseInventory.find(
+      (r) => r.product_id === matched.id && r.quantity > 0 && r.location_id
+    );
+    const defaultLocId = matchedStockRec?.location_id || '';
+    const currentStock = getCurrentStock(matched.id, defaultLocId);
+
+    setRows((prev) => {
+      const existingIdx = prev.findIndex((r) => r.product_id === matched.id);
+      if (existingIdx >= 0) {
+        return prev.map((row, idx) => {
+          if (idx !== existingIdx) return row;
+          if (txType === 'ADJUSTMENT') {
+            const nextCounted = Number(row.counted_quantity || 0) + 1;
+            setScanFeedback({
+              type: 'success',
+              message: `Đã tăng SL thực đếm [${matched.sku}] → ${nextCounted}`,
+              code,
+            });
+            return { ...row, counted_quantity: nextCounted };
+          }
+          const nextQty = Number(row.quantity || 0) + 1;
+          setScanFeedback({
+            type: 'success',
+            message: `Đã cộng +1 [${matched.sku}] ${matched.name} (SL: ${nextQty})`,
+            code,
+          });
+          return { ...row, quantity: nextQty };
+        });
+      }
+
+      const emptyIdx = prev.findIndex((r) => !r.product_id);
+      const newRow: FormRowItem = {
+        key: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        product_id: matched.id,
+        location_id: defaultLocId,
+        target_location_id: '',
+        quantity: 1,
+        counted_quantity: txType === 'ADJUSTMENT' ? 1 : currentStock,
+        unit_price: defaultPrice,
+      };
+
+      setScanFeedback({
+        type: 'success',
+        message: `Đã thêm [${matched.sku}] ${matched.name} (SL: 1)`,
+        code,
+      });
+
+      if (emptyIdx >= 0) {
+        return prev.map((row, idx) => (idx === emptyIdx ? newRow : row));
+      }
+      return [...prev, newRow];
+    });
   };
 
   const handleRemoveRow = (index: number) => {
@@ -638,14 +726,27 @@ export const StockTransactionFormModal: React.FC<StockTransactionFormModalProps>
                   {rows.length} dòng
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={handleAddRow}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-white rounded-lg text-xs font-bold transition-all shadow-2xs cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Thêm dòng sản phẩm</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setScanFeedback(null);
+                    setIsScannerOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#294238] hover:bg-[#1f332b] text-white rounded-lg text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                >
+                  <ScanBarcode className="w-3.5 h-3.5" />
+                  <span>Quét mã vạch</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddRow}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-white rounded-lg text-xs font-bold transition-all shadow-2xs cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span>Thêm dòng sản phẩm</span>
+                </button>
+              </div>
             </div>
 
             {/* Table Container */}
@@ -941,6 +1042,17 @@ export const StockTransactionFormModal: React.FC<StockTransactionFormModalProps>
           </div>
         </form>
       </div>
+
+      {/* Continuous Barcode Scanner Modal */}
+      <BarcodeScannerModal
+        isOpen={isScannerOpen}
+        continuous
+        title="Quét mã vạch thêm sản phẩm vào phiếu"
+        subtitle="Quét liên tiếp từng sản phẩm — quét trùng mã sẽ tự động cộng +1 số lượng"
+        lastFeedback={scanFeedback}
+        onScan={handleBarcodeScanItem}
+        onClose={() => setIsScannerOpen(false)}
+      />
     </div>
   );
 };

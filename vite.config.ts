@@ -22,6 +22,7 @@ export default defineConfig({
           'charts-vendor': ['recharts'],
           'ui-vendor': ['lucide-react', 'sonner'],
           'data-vendor': ['@tanstack/react-query', 'axios', 'zustand'],
+          'scanner-vendor': ['html5-qrcode'],
         },
       },
     },

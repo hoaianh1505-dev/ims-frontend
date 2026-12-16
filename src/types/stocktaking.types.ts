@@ -14,6 +14,7 @@ export interface StocktakingItem {
   product?: {
     id: string;
     sku: string;
+    barcode?: string | null;
     name: string;
     cost_price?: number;
     unit?: { id: string; name: string } | null;

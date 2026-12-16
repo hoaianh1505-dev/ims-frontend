@@ -26,8 +26,10 @@ import {
   FileUp,
   Building2,
   MapPin,
+  ScanBarcode,
 } from 'lucide-react';
 import { BarcodeRenderer } from '../components/common/BarcodeRenderer';
+import { BarcodeScannerModal } from '../components/common/BarcodeScannerModal';
 import { ProductImportExcelModal } from '../components/products/ProductImportExcelModal';
 import { generateEAN13Barcode, printBarcodeLabel } from '../utils/barcode.utils';
 import { productsService } from '../services/products.service';
@@ -104,8 +106,49 @@ export const ProductsPage: React.FC = () => {
 
   // Import Excel Modal & Product Inventory Breakdown State
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [productInventory, setProductInventory] = useState<ProductInventoryBreakdown | null>(null);
   const [loadingProductInventory, setLoadingProductInventory] = useState(false);
+
+  const handleBarcodeScanLookup = useCallback(
+    async (rawCode: string) => {
+      const code = rawCode.trim();
+      if (!code) return;
+      const lower = code.toLowerCase();
+
+      setSearch(code);
+      setPage(1);
+
+      let matched = products.find(
+        (p) =>
+          (p.barcode && p.barcode.toLowerCase() === lower) ||
+          p.sku.toLowerCase() === lower
+      );
+
+      if (!matched) {
+        try {
+          const res = await productsService.getAll({ search: code, limit: 10 });
+          const list: Product[] = res.data || [];
+          matched =
+            list.find(
+              (p: Product) =>
+                (p.barcode && p.barcode.toLowerCase() === lower) ||
+                p.sku.toLowerCase() === lower
+            ) || (list.length === 1 ? list[0] : undefined);
+        } catch {
+          // ignore fallback lookup error
+        }
+      }
+
+      if (matched) {
+        setActiveDrawerProduct(matched);
+        showToast.success(`Đã tìm thấy sản phẩm: [${matched.sku}] ${matched.name}`);
+      } else {
+        showToast.warn(`Không tìm thấy sản phẩm khớp mã "${code}"`);
+      }
+    },
+    [products]
+  );
 
   // Load inventory breakdown across warehouses & locations when opening product drawer
   useEffect(() => {
@@ -473,27 +516,38 @@ export const ProductsPage: React.FC = () => {
 
       {/* TOOLBAR: SEARCH & FILTERS */}
       <div className="products-toolbar shrink-0 bg-white p-3 sm:p-3.5 border border-slate-200 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-3 min-h-[58px]">
-        {/* Left: Search input */}
-        <div className="relative w-full flex-1 min-w-0 sm:min-w-[240px] max-w-sm">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Tìm tên, SKU, barcode..."
-            className="w-full pl-9 sm:pl-10 pr-8 py-2 bg-slate-50 border border-slate-300 rounded-sm text-xs sm:text-sm text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#527565]/20 focus:border-[#527565] focus:bg-white transition-all"
-          />
-          {search && (
-            <button
-              onClick={() => setSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
+        {/* Left: Search input + Camera Barcode Scanner */}
+        <div className="flex items-center gap-2 w-full flex-1 min-w-0 sm:min-w-[260px] max-w-md">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Tìm tên, SKU, barcode..."
+              className="w-full pl-9 sm:pl-10 pr-8 py-2 bg-slate-50 border border-slate-300 rounded-sm text-xs sm:text-sm text-slate-800 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#527565]/20 focus:border-[#527565] focus:bg-white transition-all"
+            />
+            {search && (
+              <button
+                onClick={() => setSearch('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsScannerOpen(true)}
+            title="Quét mã vạch sản phẩm bằng Camera / USB"
+            className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#294238] hover:bg-[#1f332b] text-white rounded-sm text-xs font-semibold shrink-0 transition-all cursor-pointer shadow-2xs"
+          >
+            <ScanBarcode className="w-4 h-4" />
+            <span className="hidden sm:inline">Quét mã</span>
+          </button>
         </div>
 
         {/* Middle: Clean Filter Tabs */}
@@ -1726,6 +1780,14 @@ export const ProductsPage: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Camera Barcode Scanner Modal */}
+      <BarcodeScannerModal
+        isOpen={isScannerOpen}
+        title="Quét mã vạch tra cứu sản phẩm"
+        subtitle="Đưa tem mã vạch EAN-13 / SKU vào khung hình để mở ngay thông tin & vị trí kệ"
+        onScan={handleBarcodeScanLookup}
+        onClose={() => setIsScannerOpen(false)}
+      />
     </div>
   );
 };

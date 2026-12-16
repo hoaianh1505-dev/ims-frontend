@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Package,
   Search,
@@ -46,6 +47,7 @@ import { showToast } from '../utils/toast.util';
 import { formatImageUrl } from '../utils/image.util';
 
 export const ProductsPage: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuthStore();
   const isManagerOrAdmin = user?.role === 'ADMIN' || user?.role === 'MANAGER';
   const isAdmin = user?.role === 'ADMIN';
@@ -149,6 +151,17 @@ export const ProductsPage: React.FC = () => {
     },
     [products]
   );
+
+  // Tự động tra cứu khi được điều hướng từ nút Quét mã toàn cục trên Header (?scan=...)
+  useEffect(() => {
+    const scanParam = searchParams.get('scan');
+    if (scanParam) {
+      handleBarcodeScanLookup(scanParam);
+      const next = new URLSearchParams(searchParams);
+      next.delete('scan');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams, handleBarcodeScanLookup]);
 
   // Load inventory breakdown across warehouses & locations when opening product drawer
   useEffect(() => {
@@ -462,20 +475,20 @@ export const ProductsPage: React.FC = () => {
     <div className="products-page min-w-0 flex-1 flex flex-col min-h-0 px-3 sm:px-6 lg:px-8 py-4 max-w-[1560px] w-full mx-auto space-y-3.5">
 
       {/* PAGE HEADER */}
-      <div className="products-page-header shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 min-h-[52px]">
-        <div>
-          <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight">
+      <div className="products-page-header shrink-0 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-3 border-b border-slate-200 min-h-[48px]">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-[26px] font-bold text-slate-900 tracking-tight truncate">
             Danh mục hàng hóa
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="hidden sm:block text-sm text-slate-600 mt-1">
             Quản lý toàn bộ danh sách sản phẩm, giá bán, mã vạch và tồn kho thời gian thực
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap shrink-0">
           <button
             onClick={() => fetchProducts()}
-            className="p-2.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-300 rounded-sm hover:bg-slate-50 transition-colors cursor-pointer"
+            className="p-2 sm:p-2.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-300 rounded-sm hover:bg-slate-50 transition-colors cursor-pointer"
             title="Làm mới dữ liệu từ server"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-slate-700' : ''}`} />
@@ -485,21 +498,21 @@ export const ProductsPage: React.FC = () => {
             <>
               <button
                 onClick={() => setIsImportModalOpen(true)}
-                className="inline-flex items-center gap-2 px-2.5 sm:px-3.5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-sm text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-sm text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                 title="Nhập hàng loạt sản phẩm từ file Excel (.xlsx)"
               >
                 <FileUp className="w-4 h-4 text-[#527565]" />
-                <span>Nhập Excel</span>
+                <span className="hidden sm:inline">Nhập Excel</span>
               </button>
 
               <button
                 onClick={handleExportExcel}
                 disabled={exportingExcel}
-                className="inline-flex items-center gap-2 px-2.5 sm:px-3.5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-sm text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 sm:py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-sm text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50"
                 title="Xuất danh sách tồn kho ra file Excel (.xlsx)"
               >
                 <FileDown className="w-4 h-4 text-[#527565]" />
-                <span>{exportingExcel ? 'Đang xuất...' : 'Xuất Excel'}</span>
+                <span className="hidden sm:inline">{exportingExcel ? 'Đang xuất...' : 'Xuất Excel'}</span>
               </button>
 
               <button
@@ -507,7 +520,7 @@ export const ProductsPage: React.FC = () => {
                 className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-[#294238] hover:bg-[#20372e] text-white rounded-sm text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>Thêm sản phẩm</span>
+                <span>Thêm<span className="hidden sm:inline"> sản phẩm</span></span>
               </button>
             </>
           )}

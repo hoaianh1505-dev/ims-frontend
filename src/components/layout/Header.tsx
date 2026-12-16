@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Plus,
   History,
@@ -15,10 +15,12 @@ import {
   Menu,
   Sun,
   Moon,
+  ScanBarcode,
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/auth.store';
 import { useThemeStore } from '../../stores/theme.store';
 import { UserAvatar } from '../common/UserAvatar';
+import { BarcodeScannerModal } from '../common/BarcodeScannerModal';
 import { NotificationDropdown } from './NotificationDropdown';
 import { usersService } from '../../services/users.service';
 import { warehousesService } from '../../services/warehouses.service';
@@ -35,9 +37,11 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
+  const navigate = useNavigate();
   const { user, logout, updateUser } = useAuthStore();
   const { theme, toggleTheme } = useThemeStore();
   const [showQuickAdd, setShowQuickAdd] = useState(false);
+  const [showGlobalScanner, setShowGlobalScanner] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState('Toàn hệ thống');
   const [warehousesList, setWarehousesList] = useState<string[]>(['Toàn hệ thống']);
   const [showBranchMenu, setShowBranchMenu] = useState(false);
@@ -173,6 +177,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
           )}
         </div>
 
+        {/* Global Quick Barcode Scanner Button (1-tap on mobile & desktop) */}
+        <button
+          type="button"
+          onClick={() => setShowGlobalScanner(true)}
+          title="Quét mã vạch sản phẩm nhanh"
+          className="inline-flex h-8 sm:h-9 cursor-pointer items-center gap-1.5 border border-[#294238] bg-[#eaf0ed] px-2 sm:px-3 text-xs font-bold text-[#294238] transition-colors hover:bg-[#294238] hover:text-white active:scale-95 dark:border-[#3d6355] dark:bg-[#1f332b] dark:text-emerald-200 dark:hover:bg-[#294238]"
+        >
+          <ScanBarcode className="w-4 h-4 shrink-0" />
+          <span className="hidden sm:inline">Quét mã</span>
+        </button>
+
         {/* History Icon */}
         <Link
           to="/audit-logs"
@@ -185,16 +200,16 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
 
       {/* RIGHT: Branch Switcher + Actions + Profile */}
       <div className="flex shrink-0 items-center gap-1 sm:gap-2.5 lg:gap-3.5">
-        {/* Branch / Warehouse Dropdown */}
+        {/* Branch / Warehouse Dropdown (icon-only on phones to prevent crowding) */}
         <div className="relative">
           <button
             onClick={() => setShowBranchMenu(!showBranchMenu)}
-            className="flex cursor-pointer items-center gap-1 border border-transparent px-1.5 py-1.5 text-[10px] font-bold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 sm:gap-2 sm:px-3 sm:py-2 sm:text-sm"
+            className="flex cursor-pointer items-center gap-1 border border-transparent p-1.5 text-xs font-bold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 md:gap-2 md:px-3 md:py-2 md:text-sm"
             title={`Chi nhánh: ${selectedBranch}`}
           >
             <Building2 className="h-4 w-4 shrink-0 text-slate-500" />
-            <span>{selectedBranch}</span>
-            <ChevronDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" />
+            <span className="hidden md:inline max-w-[150px] truncate">{selectedBranch}</span>
+            <ChevronDown className="hidden md:inline w-3.5 h-3.5 text-slate-400 shrink-0" />
           </button>
 
           {showBranchMenu && (
@@ -274,7 +289,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400">{roleLabel}</div>
             </div>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+            <ChevronDown className="hidden sm:inline w-3.5 h-3.5 text-slate-400" />
           </button>
 
           {showProfileMenu && (
@@ -362,6 +377,18 @@ export const Header: React.FC<HeaderProps> = ({ onOpenMobileSidebar }) => {
           )}
         </div>
       </div>
+
+      {/* Global Camera Barcode Scanner Modal */}
+      <BarcodeScannerModal
+        isOpen={showGlobalScanner}
+        title="Quét mã vạch sản phẩm nhanh"
+        subtitle="Quét tem EAN-13 / SKU bằng Camera để mở ngay tồn kho & vị trí kệ"
+        onScan={(code) => {
+          setShowGlobalScanner(false);
+          navigate(`/products?scan=${encodeURIComponent(code)}`);
+        }}
+        onClose={() => setShowGlobalScanner(false)}
+      />
     </header>
   );
 };

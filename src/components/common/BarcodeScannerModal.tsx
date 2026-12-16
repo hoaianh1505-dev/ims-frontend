@@ -275,26 +275,26 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[80] bg-slate-900/65 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 z-[80] bg-slate-900/65 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-2 sm:p-4"
       onClick={() => {
         stopScanner().finally(onClose);
       }}
     >
       <div
-        className="w-full max-w-lg bg-white dark:bg-[#161b22] rounded-2xl border border-slate-200 dark:border-[#30363d] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+        className="w-full max-w-lg bg-white dark:bg-[#161b22] rounded-2xl border border-slate-200 dark:border-[#30363d] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-[#30363d] bg-slate-50/80 dark:bg-[#0d1117] flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-[#30363d] bg-slate-50/80 dark:bg-[#0d1117] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#294238] text-white flex items-center justify-center shrink-0 shadow-xs">
-              <ScanBarcode className="w-5 h-5" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#294238] text-white flex items-center justify-center shrink-0 shadow-xs">
+              <ScanBarcode className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
                 {title}
               </h3>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              <p className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 truncate">
                 {subtitle}
               </p>
             </div>
@@ -332,9 +332,9 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
+        <div className="p-3.5 sm:p-5 space-y-3 overflow-y-auto">
           {/* Camera viewport */}
-          <div className="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-300 dark:border-[#30363d] min-h-[250px] flex items-center justify-center">
+          <div className="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-300 dark:border-[#30363d] min-h-[215px] sm:min-h-[250px] flex items-center justify-center">
             <div id={readerIdRef.current} className="w-full" />
 
             {cameraStatus === 'starting' && (

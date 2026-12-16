@@ -205,17 +205,17 @@ export const StockTransactionsPage: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col min-h-0 px-4 sm:px-6 lg:px-8 py-3.5 max-w-[1600px] w-full mx-auto space-y-3">
       {/* 1. PAGE HEADER */}
-      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2.5 border-b border-slate-200/80 dark:border-[#30363d]">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-2.5 border-b border-slate-200/80 dark:border-[#30363d]">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight truncate">
               Sổ cái Xuất / Nhập kho
             </h1>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-[#30363d]">
-              {total} chứng từ
+            <span className="shrink-0 text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-[#30363d]">
+              {total} <span className="hidden sm:inline">chứng từ</span>
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Quản lý và theo dõi toàn bộ chứng từ nhập hàng, xuất kho, điều chuyển và kiểm kê thực tế
           </p>
         </div>
@@ -249,11 +249,11 @@ export const StockTransactionsPage: React.FC = () => {
           <div className="relative">
             <button
               onClick={() => setCreateMenuOpen((prev) => !prev)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#294238] hover:bg-[#20372e] text-white rounded-xl font-bold text-xs transition-all cursor-pointer shadow-xs active:scale-95"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-[#294238] hover:bg-[#20372e] text-white rounded-xl font-bold text-xs transition-all cursor-pointer shadow-xs active:scale-95"
               title="Mở danh mục tạo phiếu mới"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>+ Tạo phiếu giao dịch</span>
+              <span>Tạo phiếu<span className="hidden sm:inline"> giao dịch</span></span>
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform duration-200 ${
                   createMenuOpen ? 'rotate-180' : ''

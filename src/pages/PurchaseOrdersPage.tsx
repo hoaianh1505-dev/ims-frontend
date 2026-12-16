@@ -360,26 +360,26 @@ export const PurchaseOrdersPage: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col min-h-0 px-4 sm:px-6 lg:px-8 py-5 max-w-[1600px] w-full mx-auto space-y-4">
       {/* 1. HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-[3px] bg-[#294238] text-white flex items-center justify-center shadow-xs">
-              <ShoppingCart className="w-5 h-5" />
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-3 border-b border-slate-200">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[3px] bg-[#294238] text-white flex items-center justify-center shadow-xs shrink-0">
+              <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Đơn đặt hàng nhà cung cấp (PO)
+            <h1 className="text-lg sm:text-3xl font-black text-slate-900 tracking-tight truncate">
+              Đơn đặt hàng<span className="hidden sm:inline"> nhà cung cấp</span> (PO)
             </h1>
           </div>
-          <p className="text-sm font-semibold text-slate-600 mt-1">
+          <p className="hidden sm:block text-sm font-semibold text-slate-600 mt-1">
             Quản lý chuỗi cung ứng, phê duyệt đơn mua và tự động sinh phiếu nhập kho
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <button
             onClick={() => fetchOrders()}
             disabled={loading}
-            className="p-2.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
+            className="p-2 sm:p-2.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer"
             title="Làm mới dữ liệu"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -387,10 +387,10 @@ export const PurchaseOrdersPage: React.FC = () => {
 
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#294238] hover:bg-[#20372e] text-white rounded-xl text-sm font-bold shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-[#294238] hover:bg-[#20372e] text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Tạo đơn đặt hàng (PO)</span>
+            <span>Tạo<span className="hidden sm:inline"> đơn đặt hàng</span> PO</span>
           </button>
         </div>
       </div>

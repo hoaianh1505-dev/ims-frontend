@@ -435,22 +435,22 @@ export const StocktakingPage: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col min-h-0 px-4 sm:px-6 lg:px-8 py-4 max-w-[1600px] w-full mx-auto space-y-3.5">
       {/* HEADER */}
-      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-              Kiểm kê kho (Stocktaking)
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-3 border-b border-slate-200">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
+              Kiểm kê kho<span className="hidden sm:inline"> (Stocktaking)</span>
             </h1>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
-              {total} đợt kiểm kê
+            <span className="shrink-0 text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              {total} <span className="hidden sm:inline">đợt kiểm kê</span>
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+          <p className="hidden sm:block text-xs sm:text-sm text-slate-500 mt-0.5">
             Khởi tạo phiên kiểm kê, đối chiếu tồn thực tế với hệ thống và tự động sinh phiếu cân bằng kho
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             onClick={fetchSessions}
             disabled={loading}
@@ -463,10 +463,10 @@ export const StocktakingPage: React.FC = () => {
           {isManagerOrAdmin && (
             <button
               onClick={() => setIsCreateModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-[#294238] hover:bg-[#20372e] text-white rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-[#294238] hover:bg-[#20372e] text-white rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer shadow-xs"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>Mở đợt kiểm kê</span>
+              <span>Mở<span className="hidden sm:inline"> đợt</span> kiểm kê</span>
             </button>
           )}
         </div>
@@ -884,10 +884,10 @@ export const StocktakingPage: React.FC = () => {
                         setScanFeedback(null);
                         setIsScannerOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#294238] hover:bg-[#1f332b] text-white rounded-lg text-xs font-semibold shrink-0 cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-[#294238] hover:bg-[#1f332b] text-white rounded-lg text-xs font-semibold shrink-0 cursor-pointer transition-colors"
                     >
                       <ScanBarcode className="w-3.5 h-3.5" />
-                      <span>Quét kiểm đếm (+1)</span>
+                      <span>Quét<span className="hidden sm:inline"> kiểm đếm</span> (+1)</span>
                     </button>
                   )}
                 </div>

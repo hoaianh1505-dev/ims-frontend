@@ -185,20 +185,20 @@ export const Dashboard: React.FC = () => {
             <span className="h-1.5 w-1.5 bg-[#55766b]" />
             IMS · Quản lý kho
           </div>
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center border border-slate-300 bg-slate-200/70 text-slate-700">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center border border-slate-300 bg-slate-200/70 text-slate-700">
               <Activity className="h-4 w-4" />
             </div>
-            <h1 className="text-xl font-extrabold tracking-tight text-slate-950 sm:text-2xl lg:text-[28px]">
-              Tổng quan điều hành kho
+            <h1 className="text-lg font-extrabold tracking-tight text-slate-950 sm:text-2xl lg:text-[28px] truncate">
+              Tổng quan<span className="hidden sm:inline"> điều hành</span> kho
             </h1>
           </div>
-          <p className="mt-2 text-xs font-medium leading-5 text-slate-600 sm:text-sm">
+          <p className="hidden sm:block mt-2 text-xs font-medium leading-5 text-slate-600 sm:text-sm">
             Số liệu tồn kho, biến động xuất nhập và trạng thái kho hàng thời gian thực
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => {
               apiCache.invalidate('/dashboard');
@@ -206,19 +206,19 @@ export const Dashboard: React.FC = () => {
               showToast.success('Đã cập nhật dữ liệu mới nhất!');
             }}
             disabled={loading}
-            className="flex cursor-pointer items-center gap-2 border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 sm:text-sm"
+            className="flex cursor-pointer items-center gap-1.5 sm:gap-2 border border-slate-300 bg-white px-2.5 sm:px-3.5 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-100 sm:text-sm"
             title="Làm mới dữ liệu từ server"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-slate-900' : 'text-slate-500'}`} />
-            <span>Cập nhật</span>
+            <span className="hidden sm:inline">Cập nhật</span>
           </button>
 
           <Link
             to="/stock-transactions?action=import"
-            className="flex cursor-pointer items-center gap-2 border border-[#263c36] bg-[#263c36] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#1d302b] sm:text-sm"
+            className="flex cursor-pointer items-center gap-1.5 sm:gap-2 border border-[#263c36] bg-[#263c36] px-3 sm:px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#1d302b] sm:text-sm"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Tạo phiếu mới</span>
+            <span>Tạo phiếu<span className="hidden sm:inline"> mới</span></span>
           </Link>
         </div>
       </div>

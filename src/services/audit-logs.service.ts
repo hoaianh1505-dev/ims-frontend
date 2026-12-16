@@ -1,5 +1,7 @@
 import { apiClient } from './api.client';
 
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
 export interface AuditLogItem {
   id: string;
   user_id: string | null;
@@ -65,6 +67,12 @@ export const auditLogsService = {
   async getById(id: string): Promise<AuditLogItem> {
     const res = await apiClient.get<any>(`/audit-logs/${id}`);
     return res.data?.data || res.data;
+  },
+
+  createEventSource(): EventSource | null {
+    const token = localStorage.getItem('ims_access_token');
+    if (!token) return null;
+    return new EventSource(`${BASE_URL}/audit-logs/stream?token=${encodeURIComponent(token)}`);
   },
 };
 

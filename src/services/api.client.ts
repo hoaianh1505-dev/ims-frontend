@@ -79,7 +79,10 @@ const rawGet = apiClient.get.bind(apiClient);
   config?: AxiosRequestConfig<D>
 ): Promise<R> {
   const isBlobRequest = config?.responseType === 'blob' || config?.responseType === 'arraybuffer';
-  const isRealtimeEndpoint = url.includes('/notifications') || url.includes('/auth/profile');
+  const isRealtimeEndpoint =
+    url.includes('/notifications') ||
+    url.includes('/audit-logs') ||
+    url.includes('/auth/profile');
   const bypassCache =
     isBlobRequest ||
     isRealtimeEndpoint ||

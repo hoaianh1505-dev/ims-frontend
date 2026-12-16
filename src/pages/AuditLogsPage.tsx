@@ -25,19 +25,56 @@ const ACTION_COLORS: Record<string, { bg: string; text: string; label: string }>
   DELETE: { bg: 'bg-rose-50 text-rose-700 border-rose-200', text: 'Xóa dữ liệu', label: 'DELETE' },
   IMPORT: { bg: 'bg-indigo-50 text-indigo-700 border-indigo-200', text: 'Nhập kho', label: 'IMPORT' },
   EXPORT: { bg: 'bg-orange-50 text-orange-700 border-orange-200', text: 'Xuất kho', label: 'EXPORT' },
+  TRANSFER: { bg: 'bg-sky-50 text-sky-700 border-sky-200', text: 'Chuyển kho', label: 'TRANSFER' },
+  ADJUSTMENT: { bg: 'bg-amber-50 text-amber-700 border-amber-200', text: 'Điều chỉnh', label: 'ADJUSTMENT' },
+  APPROVE: { bg: 'bg-emerald-50 text-emerald-700 border-emerald-200', text: 'Phê duyệt', label: 'APPROVE' },
+  RECEIVE: { bg: 'bg-teal-50 text-teal-700 border-teal-200', text: 'Nhận hàng PO', label: 'RECEIVE' },
+  STOCKTAKING: { bg: 'bg-violet-50 text-violet-700 border-violet-200', text: 'Kiểm kê kho', label: 'STOCKTAKING' },
+  AI_ASSISTANT: { bg: 'bg-purple-50 text-purple-700 border-purple-200', text: 'Trợ lý AI', label: 'AI' },
+  EXCEL: { bg: 'bg-emerald-50 text-emerald-700 border-emerald-200', text: 'Excel', label: 'EXCEL' },
   CHANGE_PASSWORD: { bg: 'bg-purple-50 text-purple-700 border-purple-200', text: 'Đổi mật khẩu', label: 'PASSWORD' },
 };
 
+function getActionBadge(action: string): { bg: string; text: string; label: string } {
+  if (ACTION_COLORS[action]) return ACTION_COLORS[action];
+  const upper = (action || '').toUpperCase();
+  if (upper.includes('EXCEL')) return { ...ACTION_COLORS.EXCEL, text: action };
+  if (upper.includes('AI_ASSISTANT')) return { ...ACTION_COLORS.AI_ASSISTANT, text: 'Hỏi Trợ lý AI' };
+  if (upper.includes('STOCK_IMPORT')) return { ...ACTION_COLORS.IMPORT, text: 'Nhập kho' };
+  if (upper.includes('STOCK_EXPORT')) return { ...ACTION_COLORS.EXPORT, text: 'Xuất kho' };
+  if (upper.includes('TRANSFER')) return { ...ACTION_COLORS.TRANSFER, text: 'Chuyển kho' };
+  if (upper.includes('ADJUSTMENT')) return { ...ACTION_COLORS.ADJUSTMENT, text: 'Điều chỉnh kho' };
+  if (upper.includes('APPROVE')) return { ...ACTION_COLORS.APPROVE, text: 'Duyệt đơn PO' };
+  if (upper.includes('RECEIVE')) return { ...ACTION_COLORS.RECEIVE, text: 'Nhận hàng PO' };
+  if (upper.includes('STOCKTAKING')) return { ...ACTION_COLORS.STOCKTAKING, text: action };
+  if (upper.includes('DELETE') || upper.includes('CANCEL')) return { ...ACTION_COLORS.DELETE, text: action };
+  if (upper.includes('CREATE') || upper.includes('SUBMIT')) return { ...ACTION_COLORS.CREATE, text: action };
+  if (upper.includes('UPDATE') || upper.includes('ORDER') || upper.includes('RESET')) return { ...ACTION_COLORS.UPDATE, text: action };
+  if (upper.includes('PASSWORD')) return { ...ACTION_COLORS.CHANGE_PASSWORD, text: 'Đổi/Reset MK' };
+  return {
+    bg: 'bg-slate-50 text-slate-700 border-slate-200',
+    text: action,
+    label: action,
+  };
+}
+
 const ENTITY_LABELS: Record<string, string> = {
+  Auth: 'Xác thực',
   User: 'Người dùng',
   UserEntity: 'Tài khoản',
   Product: 'Sản phẩm',
   ProductEntity: 'Hàng hóa',
   StockTransaction: 'Giao dịch kho',
+  PurchaseOrder: 'Đơn mua hàng (PO)',
+  StocktakingSession: 'Phiên kiểm kê',
   Warehouse: 'Kho hàng',
+  WarehouseLocation: 'Vị trí kệ',
   Category: 'Danh mục',
+  Unit: 'Đơn vị tính',
   Supplier: 'Nhà cung cấp',
   Customer: 'Khách hàng',
+  Assistant: 'Trợ lý AI',
+  ExcelReport: 'Báo cáo Excel',
 };
 
 export const AuditLogsPage: React.FC = () => {
@@ -53,9 +90,10 @@ export const AuditLogsPage: React.FC = () => {
   const [selectedAction, setSelectedAction] = useState<string>('');
   const [selectedEntity, setSelectedEntity] = useState<string>('');
 
-  // Details Modal
+  // Details Modal & Realtime SSE status
   const [activeLog, setActiveLog] = useState<AuditLogItem | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isLiveConnected, setIsLiveConnected] = useState(false);
 
   const fetchLogs = useCallback(async () => {
     try {
@@ -83,6 +121,74 @@ export const AuditLogsPage: React.FC = () => {
     fetchLogs();
   }, [fetchLogs]);
 
+  // Kết nối SSE Real-time để tự động đẩy nhật ký mới lên đầu bảng tức thì
+  useEffect(() => {
+    let eventSource: EventSource | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const connectStream = () => {
+      eventSource = auditLogsService.createEventSource();
+      if (!eventSource) return;
+
+      eventSource.onopen = () => {
+        setIsLiveConnected(true);
+      };
+
+      const handleIncoming = (event: MessageEvent) => {
+        try {
+          const incoming: AuditLogItem = JSON.parse(event.data);
+          if (!incoming || !incoming.id) return;
+
+          // Kiểm tra khớp bộ lọc hiện tại nếu đang ở trang 1
+          const matchAction =
+            !selectedAction ||
+            incoming.action.toLowerCase().includes(selectedAction.toLowerCase());
+          const matchEntity =
+            !selectedEntity ||
+            incoming.entity_name.toLowerCase().includes(selectedEntity.toLowerCase());
+          const q = search.trim().toLowerCase();
+          const matchSearch =
+            !q ||
+            incoming.action.toLowerCase().includes(q) ||
+            incoming.entity_name.toLowerCase().includes(q) ||
+            (incoming.entity_id || '').toLowerCase().includes(q) ||
+            (incoming.user?.username || '').toLowerCase().includes(q) ||
+            (incoming.user?.display_name || '').toLowerCase().includes(q);
+
+          if (page === 1 && matchAction && matchEntity && matchSearch) {
+            setLogs((prev) => {
+              if (prev.some((l) => l.id === incoming.id)) return prev;
+              setTotalCount((c) => c + 1);
+              return [incoming, ...prev].slice(0, pageSize);
+            });
+          }
+        } catch {
+          // ignore malformed SSE chunk
+        }
+      };
+
+      eventSource.addEventListener('audit_log', handleIncoming as EventListener);
+      eventSource.onmessage = handleIncoming;
+
+      eventSource.onerror = () => {
+        setIsLiveConnected(false);
+        if (eventSource) {
+          eventSource.close();
+          eventSource = null;
+        }
+        retryTimer = setTimeout(connectStream, 8000);
+      };
+    };
+
+    connectStream();
+
+    return () => {
+      setIsLiveConnected(false);
+      if (eventSource) eventSource.close();
+      if (retryTimer) clearTimeout(retryTimer);
+    };
+  }, [page, pageSize, search, selectedAction, selectedEntity]);
+
   const handleCopyDetails = () => {
     if (!activeLog?.details) return;
     navigator.clipboard.writeText(JSON.stringify(activeLog.details, null, 2));
@@ -106,22 +212,38 @@ export const AuditLogsPage: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col min-h-0 px-3 sm:px-6 lg:px-8 py-4 max-w-[1560px] w-full mx-auto space-y-4">
       {/* Header */}
-      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-            <History className="w-7 h-7 text-red-600" />
-            Nhật ký hệ thống (Audit Logs)
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-3 border-b border-slate-200">
+        <div className="min-w-0">
+          <h1 className="text-lg sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2 sm:gap-2.5 truncate">
+            <History className="w-5 h-5 sm:w-7 sm:h-7 text-[#294238] shrink-0" />
+            <span>Nhật ký hệ thống<span className="hidden sm:inline"> (Audit Logs)</span></span>
           </h1>
-          <p className="text-sm font-medium text-slate-500 mt-1">
-            Ghi lại toàn bộ thao tác truy cập, thay đổi dữ liệu và lịch sử vận hành bảo mật
+          <p className="hidden sm:block text-sm font-medium text-slate-500 mt-1">
+            Ghi tự động toàn bộ thao tác truy cập, thay đổi dữ liệu và lịch sử vận hành theo thời gian thực
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
+          <span
+            title={isLiveConnected ? 'Đang đồng bộ nhật ký trực tiếp qua SSE' : 'Đang kết nối lại luồng trực tiếp...'}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold ${
+              isLiveConnected
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-slate-100 text-slate-500 border-slate-200'
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                isLiveConnected ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
+              }`}
+            />
+            <span>Live</span>
+          </span>
+
           <button
             onClick={() => fetchLogs()}
             disabled={loading}
-            className="p-2.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer flex items-center gap-2 text-sm font-medium"
+            className="p-2 sm:p-2.5 text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer flex items-center gap-2 text-xs sm:text-sm font-medium"
             title="Làm mới"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -175,9 +297,13 @@ export const AuditLogsPage: React.FC = () => {
             <option value="CREATE">Tạo mới (CREATE)</option>
             <option value="UPDATE">Cập nhật (UPDATE)</option>
             <option value="DELETE">Xóa (DELETE)</option>
-            <option value="IMPORT">Nhập kho (IMPORT)</option>
-            <option value="EXPORT">Xuất kho (EXPORT)</option>
-            <option value="CHANGE_PASSWORD">Đổi mật khẩu</option>
+            <option value="IMPORT">Nhập kho / Excel</option>
+            <option value="EXPORT">Xuất kho / Excel</option>
+            <option value="TRANSFER">Điều chuyển kho</option>
+            <option value="APPROVE">Phê duyệt PO</option>
+            <option value="STOCKTAKING">Kiểm kê kho</option>
+            <option value="AI_ASSISTANT">Trợ lý AI</option>
+            <option value="PASSWORD">Đổi / Reset mật khẩu</option>
           </select>
 
           {/* Entity Filter */}
@@ -190,13 +316,18 @@ export const AuditLogsPage: React.FC = () => {
             className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:border-slate-300"
           >
             <option value="">Tất cả đối tượng</option>
+            <option value="Auth">Xác thực (Auth)</option>
             <option value="User">Người dùng (User)</option>
             <option value="Product">Sản phẩm (Product)</option>
             <option value="StockTransaction">Phiếu kho (StockTransaction)</option>
+            <option value="PurchaseOrder">Đơn mua hàng (PO)</option>
+            <option value="StocktakingSession">Phiên kiểm kê</option>
             <option value="Warehouse">Kho hàng (Warehouse)</option>
             <option value="Category">Danh mục (Category)</option>
             <option value="Supplier">Nhà cung cấp (Supplier)</option>
             <option value="Customer">Khách hàng (Customer)</option>
+            <option value="Assistant">Trợ lý AI</option>
+            <option value="ExcelReport">Báo cáo Excel</option>
           </select>
         </div>
       </div>
@@ -232,11 +363,7 @@ export const AuditLogsPage: React.FC = () => {
                 </tr>
               ) : (
                 logs.map((log) => {
-                  const actionStyle = ACTION_COLORS[log.action] || {
-                    bg: 'bg-slate-50 text-slate-700 border-slate-200',
-                    text: log.action,
-                    label: log.action,
-                  };
+                  const actionStyle = getActionBadge(log.action);
                   const { date, time } = formatTimestamp(log.created_at);
                   const entityDisplay = ENTITY_LABELS[log.entity_name] || log.entity_name;
 
